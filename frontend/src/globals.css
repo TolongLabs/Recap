@@ -1,0 +1,85 @@
+@import 'tailwindcss';
+
+/* Same names and values as the Figma collections Website · Colour, Size and Motion. */
+:root {
+  --bg-page: #f3f3ed;
+  --bg-surface: #ffffff;
+  --bg-well: #e7ece6;
+  --bg-warm: #e6d3c3;
+  --bg-stage: #08262b;
+  --code-bg: #152522;
+  --code-text: #d8ffdc;
+  --code-muted: #b1d3be;
+  --code-control: #1c4343;
+  --text-primary: #0c3538;
+  --text-secondary: #3c5758;
+  --text-accent: #b0380b;
+  --text-on-stage: #f3f3ed;
+  --text-on-stage-muted: #b1d3be;
+  --border-soft: #c7d9d7;
+  --border-strong: #889d9c;
+  --action-fill: #0c3538;
+  --action-text: #f3f3ed;
+  --action-hover: #1c4343;
+  --accent-mark: #e24b12;
+  --focus-ring: #e24b12;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-page: #0b2226;
+    --bg-surface: #1c4343;
+    --bg-well: #12302f;
+    --bg-warm: #1c4343;
+    --text-primary: #f3f3ed;
+    --text-secondary: #b1d3be;
+    --text-accent: #ff854a;
+    --border-soft: #1c4343;
+    --border-strong: #5b7475;
+    --action-fill: #d8ffdc;
+    --action-text: #0c3538;
+    --action-hover: #f3f3ed;
+    --accent-mark: #ff854a;
+    --focus-ring: #ff854a;
+  }
+}
+
+@theme inline {
+  --font-sans: 'Public Sans Variable', system-ui, sans-serif;
+  --color-page: var(--bg-page);
+  --color-surface: var(--bg-surface);
+  --color-well: var(--bg-well);
+  --color-warm: var(--bg-warm);
+  --color-stage: var(--bg-stage);
+  --color-code: var(--code-bg);
+  --color-code-text: var(--code-text);
+  --color-code-muted: var(--code-muted);
+  --color-code-control: var(--code-control);
+  --color-primary: var(--text-primary);
+  --color-secondary: var(--text-secondary);
+  --color-accent: var(--text-accent);
+  --color-on-stage: var(--text-on-stage);
+  --color-on-stage-muted: var(--text-on-stage-muted);
+  --color-soft: var(--border-soft);
+  --color-strong: var(--border-strong);
+  --color-action: var(--action-fill);
+  --color-action-text: var(--action-text);
+  --color-action-hover: var(--action-hover);
+  --color-mark: var(--accent-mark);
+  --color-focus: var(--focus-ring);
+  --radius-control: 10px;
+  --radius-card: 14px;
+  --radius-stage: 24px;
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out-soft: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+:root {
+  --duration-press: 120ms;
+  --duration-quick: 180ms;
+  --duration-base: 260ms;
+  --duration-panel: 420ms;
+  --duration-develop: 900ms;
+  --duration-confetti: 4200ms;
+  --stagger-item: 45ms;
+}

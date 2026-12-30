@@ -1,0 +1,9 @@
+.agents/
+.claude/settings.json
+dist/
+coverage/
+*.tsbuildinfo
+bun.lock
+packages/posters/assets/
+frontend/public/
+LICENSE
