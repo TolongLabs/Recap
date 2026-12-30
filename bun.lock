@@ -46,6 +46,16 @@
         "wrangler": "^4.170.0",
       },
     },
+    "packages/cli": {
+      "name": "@recap/cli",
+      "version": "0.1.0",
+      "dependencies": {
+        "ccusage": "20.1.7",
+      },
+      "devDependencies": {
+        "@recap/core": "workspace:*",
+      },
+    },
     "packages/core": {
       "name": "@recap/core",
       "version": "0.1.0",
@@ -113,6 +123,18 @@
     "@cacheable/memory": ["@cacheable/memory@2.2.2", "", { "dependencies": { "@cacheable/utils": "^2.5.2", "@keyv/bigmap": "^1.3.1", "hookified": "^3.0.4", "keyv": "^5.6.0" } }, "sha512-3hVfIqv0zB6W6TmFQS/O5qJY5G/PHpIFWn97VJso4m/GhjQra3X5Pwr7ST1e2QH5I0XBVCY55IK4ZvaP/HO1qw=="],
 
     "@cacheable/utils": ["@cacheable/utils@2.5.2", "", { "dependencies": { "hashery": "^3.0.2", "keyv": "^5.6.0" } }, "sha512-tg+/fHidqcD3cDa1n3CzrGjCVL9UzxP4UORvMgNtR1qSa3k95v8qkD3JfigHJwkoyec3ewI4pDlSIvWbs709pQ=="],
+
+    "@ccusage/ccusage-darwin-arm64": ["@ccusage/ccusage-darwin-arm64@20.1.7", "", { "os": "darwin", "cpu": "arm64" }, "sha512-7vBDm+cx2U8++B0NbuaDfHDFIrHD6PHdZ2WUs8tOZjZjCq8d74DTjfpOvSekwJN1BzUnWZOLJh5EjP3RT1Da2Q=="],
+
+    "@ccusage/ccusage-darwin-x64": ["@ccusage/ccusage-darwin-x64@20.1.7", "", { "os": "darwin", "cpu": "x64" }, "sha512-ko1xrGPAbI841L/tSKdalEHG3zxTKy1zfN0I+p5B1rFfNcRnbTYqcY+sfH/hDvSCeuR+e72IUfY7AXyoxhgBSw=="],
+
+    "@ccusage/ccusage-linux-arm64": ["@ccusage/ccusage-linux-arm64@20.1.7", "", { "os": "linux", "cpu": "arm64" }, "sha512-xO92YJBEBBkhMy2Cvx1qb557RmqYeBvHaw68j30X1GDBt7IdMzHF7d6y+kEx12as1DzbAq52WaLeyPymB7NusA=="],
+
+    "@ccusage/ccusage-linux-x64": ["@ccusage/ccusage-linux-x64@20.1.7", "", { "os": "linux", "cpu": "x64" }, "sha512-E4khlnSoPS526HOPMVQI02gXQz6wsuaAvuMxs6yhQT5tphYxiPPBsdNiWtRSI3bz3zBoTbliPk5tiIvq3Sikgg=="],
+
+    "@ccusage/ccusage-win32-arm64": ["@ccusage/ccusage-win32-arm64@20.1.7", "", { "os": "win32", "cpu": "arm64" }, "sha512-Yj5RM3Se1f5OMS0QaD+vUrWF8Qb/0pNf57NipH9NRXr2JFrBUI4vfdj35b1zYIDfGUjpQJ+PLwRllvxdOdy2pQ=="],
+
+    "@ccusage/ccusage-win32-x64": ["@ccusage/ccusage-win32-x64@20.1.7", "", { "os": "win32", "cpu": "x64" }, "sha512-8X2GBcaQf5RtVcwecRA4CHepB0LO6R7jOxzPq0JVSTYEiDnMSmq31kLHDSbNf7EkUUnqGA9OyAS6gIqqEoXEyw=="],
 
     "@cloudflare/kv-asset-handler": ["@cloudflare/kv-asset-handler@0.5.1", "", {}, "sha512-48OysfSW3MkQY1XjkhkpPkgrEkOvgfoyHzA2eyX5wpzFpijC02uWigv3hkNdJdT3C7ybW/U17yYHXeR68pLeww=="],
 
@@ -340,6 +362,8 @@
 
     "@react-three/fiber": ["@react-three/fiber@9.8.2", "", { "dependencies": { "@babel/runtime": "^7.17.8", "@types/webxr": "*", "base64-js": "^1.5.1", "buffer": "^6.0.3", "its-fine": "^2.1.1", "react-use-measure": "^2.1.7", "scheduler": "^0.28.0", "suspend-react": "^0.1.3", "use-sync-external-store": "^1.4.0", "zustand": "^5.0.3" }, "peerDependencies": { "expo": ">=43.0", "expo-asset": ">=8.4", "expo-file-system": ">=11.0", "expo-gl": ">=11.0", "react": ">=19 <19.4", "react-dom": ">=19 <19.4", "react-native": ">=0.78", "three": ">=0.156" }, "optionalPeers": ["expo", "expo-asset", "expo-file-system", "expo-gl", "react-dom", "react-native"] }, "sha512-6s0ejw0bT1myQ/aLLugcil8/zBmNnnHw/AISWF1yfDLOxfX3yYaTS+0IkpJITEnm/SSMLtxje6CJDt0i5Wu1Sw=="],
 
+    "@recap/cli": ["@recap/cli@workspace:packages/cli"],
+
     "@recap/core": ["@recap/core@workspace:packages/core"],
 
     "@recap/posters": ["@recap/posters@workspace:packages/posters"],
@@ -549,6 +573,8 @@
     "callsites": ["callsites@3.1.0", "", {}, "sha512-P8BjAsXvZS+VIDUI11hHCQEv74YT67YUi5JJFNWIqL235sBmjX4+qx9Muvls5ivyNENctx46xQLQ3aTuE7ssaQ=="],
 
     "caniuse-lite": ["caniuse-lite@1.0.30001835", "", {}, "sha512-IG9v1v4TDMba/t3JZ1D1z1N+t2WIkFg3OnHbYwKR0tgbFbDK86BjYKUF1tPV4AzSESzvrSEDCPHvNs6oL5oyww=="],
+
+    "ccusage": ["ccusage@20.1.7", "", { "optionalDependencies": { "@ccusage/ccusage-darwin-arm64": "20.1.7", "@ccusage/ccusage-darwin-x64": "20.1.7", "@ccusage/ccusage-linux-arm64": "20.1.7", "@ccusage/ccusage-linux-x64": "20.1.7", "@ccusage/ccusage-win32-arm64": "20.1.7", "@ccusage/ccusage-win32-x64": "20.1.7" }, "bin": { "ccusage": "./src/cli.js" } }, "sha512-1zZW4EPotJiHgv2V6SvnWpGaOPfspPKuFEbtNA6Qdypp7W2F40JUpNjFAWB+zl6wMaJk/fgm5tEoULy8etx2EA=="],
 
     "chai": ["chai@6.3.0", "", {}, "sha512-XWAtwJ6OHO+tj0EKCs0Y2UamnyOxseZWltU4x2U2wh8g4AigdjwvtUjvLP2tqkA/avxHEtzxNaqGq/YGNwckKg=="],
 

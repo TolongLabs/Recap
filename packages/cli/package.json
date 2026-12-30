@@ -1,0 +1,19 @@
+{
+  "name": "@recap/cli",
+  "version": "0.1.0",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "ccusage": "20.1.7"
+  },
+  "devDependencies": {
+    "@recap/core": "workspace:*"
+  }
+}
