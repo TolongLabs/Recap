@@ -10,7 +10,7 @@ export function Hero({ hidden, onOpen }: { hidden: boolean; onOpen: () => void }
       className="drawer-hero fixed inset-0 isolate z-20 overflow-hidden bg-stage p-6 text-on-stage sm:p-10"
     >
       {hidden ? null : <HeroField />}
-      <div className="absolute inset-x-0 top-0 -z-10 h-[max(62%,24rem)] bg-linear-to-b from-stage/85 via-stage/50 to-transparent" />
+      <div className="absolute inset-x-0 top-0 -z-10 h-[max(62%,24rem)] bg-linear-to-b from-stage/85 via-stage/65 via-65% to-transparent" />
       <p className="flex items-center gap-3 text-lg font-medium tracking-tight">
         Re:26 <span aria-hidden="true">×</span> TolongLabs
       </p>

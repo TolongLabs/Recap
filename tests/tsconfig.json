@@ -1,0 +1,12 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "paths": {
+      "@recap/core": ["../packages/core/src/index.ts"],
+      "@recap/core/sample": ["../packages/core/src/sample.ts"]
+    },
+    "lib": ["ES2023", "DOM", "DOM.Iterable"]
+  },
+  "include": ["*.ts"]
+}

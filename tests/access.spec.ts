@@ -1,0 +1,64 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test, type Locator, type Page } from '@playwright/test'
+import { button, chooseFile, command, finish, heading, numbers, pick } from './fixtures'
+
+async function tabTo(page: Page, target: Locator) {
+  await expect(target).toBeVisible()
+  for (let i = 0; i < 40; i++) {
+    if (await target.evaluate((el) => el === document.activeElement)) return
+    await page.keyboard.press('Tab')
+  }
+  await expect(target).toBeFocused()
+}
+
+async function audit(page: Page) {
+  const { violations } = await new AxeBuilder({ page }).analyze()
+  expect
+    .soft(
+      violations
+        .filter((v) => v.impact === 'serious' || v.impact === 'critical')
+        .map((v) => ({ rule: v.id, targets: v.nodes.map((n) => n.target) }))
+    )
+    .toEqual([])
+}
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test.describe(colorScheme, () => {
+    test.use({ colorScheme })
+    test('keyboard flow and axe on every step', async ({ page }) => {
+      await page.goto('/')
+      const enter = () => page.keyboard.press('Enter')
+      await tabTo(page, button(page, 'Make My Poster'))
+      await audit(page)
+      await enter()
+      await expect(heading(page, 'Choose Your Poster')).toBeFocused()
+      await tabTo(page, page.getByRole('tab', { name: 'Ask Agent' }))
+      await page.keyboard.press('ArrowRight')
+      await expect(command(page)).toBeFocused()
+      await enter()
+      await tabTo(page, button(page, 'Choose File'))
+      await audit(page)
+      await chooseFile(page, numbers(), true)
+      await tabTo(page, pick(page))
+      await audit(page)
+      await enter()
+      await tabTo(page, finish(page))
+      await audit(page)
+      await enter()
+      const dialog = page.getByRole('dialog')
+      await expect(dialog).toBeVisible({ timeout: 15000 })
+      await audit(page)
+      for (const key of ['Tab', 'Tab', 'Tab', 'Shift+Tab', 'Shift+Tab', 'Shift+Tab']) {
+        await page.keyboard.press(key)
+        expect(await dialog.evaluate((el) => el.contains(document.activeElement))).toBe(true)
+      }
+      await tabTo(page, button(dialog, 'Download PNG'))
+      const pending = page.waitForEvent('download')
+      await enter()
+      expect(await (await pending).failure()).toBeNull()
+      await page.keyboard.press('Escape')
+      await expect(button(page, 'Download PNG')).toBeFocused()
+      await audit(page)
+    })
+  })
+}
