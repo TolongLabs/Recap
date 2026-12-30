@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
-import { button, choice, chooseFile, command, finish, heading, numbers, pick } from './fixtures'
+import { expect, type Page } from '@playwright/test'
+import { button, choice, chooseFile, command, finish, heading, numbers, pick, test } from './fixtures'
 
 test.use({ reducedMotion: 'reduce' })
 

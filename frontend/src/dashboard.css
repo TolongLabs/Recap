@@ -1,0 +1,71 @@
+.dashboard {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 464px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--bg-page);
+  color: var(--text-primary);
+}
+
+.dashboard > * {
+  min-width: 0;
+  min-height: 0;
+}
+
+.dashboard-stage {
+  padding: 12px 12px 12px 0;
+}
+
+/* The card has left the stage, so its place is empty until it flies back. */
+.dashboard-stage[data-finishing] .stage-poster {
+  opacity: 0;
+}
+
+/* The posters are paper on a dark desk. */
+.stage-poster {
+  border-radius: 8px;
+  box-shadow:
+    0 4px 10px rgb(8 33 36 / 0.3),
+    0 36px 70px rgb(8 33 36 / 0.45);
+}
+
+.stage-poster img {
+  border-radius: inherit;
+}
+
+.dashboard-notice {
+  position: absolute;
+  bottom: 116px;
+  left: 40px;
+  z-index: 1;
+}
+
+@media (max-width: 1023px), (max-aspect-ratio: 1/1) {
+  .dashboard {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 39% minmax(0, 1fr);
+  }
+
+  .dashboard-stage {
+    order: -1;
+    padding: 0;
+  }
+
+  .dashboard-stage .poster-stage {
+    border-radius: 0 0 var(--radius-stage) var(--radius-stage);
+  }
+
+  .dashboard-stage .stage-layout {
+    padding-top: 52px;
+  }
+
+  .dashboard-notice {
+    right: 20px;
+    left: 20px;
+    bottom: 96px;
+    text-align: center;
+  }
+}

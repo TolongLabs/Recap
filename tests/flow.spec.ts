@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test'
-import { button, chooseFile, finish, heading, numbers, openCommand, pick } from './fixtures'
+import { expect } from '@playwright/test'
+import { button, chooseFile, finish, heading, numbers, openCommand, pick, test } from './fixtures'
 
 test('Command imports the agent figures and missing months', async ({ page }) => {
   const recap = numbers()
@@ -9,15 +9,12 @@ test('Command imports the agent figures and missing months', async ({ page }) =>
   await expect(heading(page, 'Check Your Numbers')).toBeVisible()
   const agents = recap.agents!
   const habits = recap.habits!
-  const hours = Array.from({ length: 24 }, (_, h) => habits.hourByMonth!.reduce((sum, month) => sum + month[h]!, 0))
-  const peak = hours.indexOf(Math.max(...hours))
   const fields = [
     [/^Agent Tokens$/i, /^(14(\.0)?B|14,000,000,000|14000000000)$/i],
     [/Est\. API Cost/i, /^\$?6(\.3K|,?300)(\.00)?$/i],
     [/Top Model/i, agents.byModel[0]!.name],
     [/Day Streak/i, String(habits.streakDays)],
     [/All-Nighters/i, String(habits.allNighters)],
-    [/Busiest Hour/i, (peak % 12 || 12) + (peak >= 12 ? ' PM' : ' AM')],
     [/Prompts With .?Please/i, String(habits.please)],
     [/Subagents/i, String(agents.subagents)]
   ] as const

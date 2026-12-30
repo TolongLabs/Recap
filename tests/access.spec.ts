@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Locator, type Page } from '@playwright/test'
-import { button, chooseFile, command, finish, heading, numbers, pick } from './fixtures'
+import { expect, type Locator, type Page } from '@playwright/test'
+import { button, chooseFile, command, finish, heading, numbers, pick, test } from './fixtures'
 
 async function tabTo(page: Page, target: Locator) {
   await expect(target).toBeVisible()
@@ -11,8 +11,20 @@ async function tabTo(page: Page, target: Locator) {
   await expect(target).toBeFocused()
 }
 
+/** Text that is still fading in has no fair contrast to measure. */
+async function settled(page: Page) {
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every((a) => a.playState !== 'running' || a.effect?.getComputedTiming().iterations === Infinity)
+  )
+}
+
 async function audit(page: Page) {
+  await settled(page)
   const { violations } = await new AxeBuilder({ page }).analyze()
+  // Axe finishes in a tab of its own, which can take the keyboard with it.
+  await page.bringToFront()
   expect
     .soft(
       violations
@@ -24,7 +36,8 @@ async function audit(page: Page) {
 
 for (const colorScheme of ['light', 'dark'] as const) {
   test.describe(colorScheme, () => {
-    test.use({ colorScheme })
+    test.slow()
+    test.use({ colorScheme, reducedMotion: 'reduce' })
     test('keyboard flow and axe on every step', async ({ page }) => {
       await page.goto('/')
       const enter = () => page.keyboard.press('Enter')
@@ -32,7 +45,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await audit(page)
       await enter()
       await expect(heading(page, 'Choose Your Poster')).toBeFocused()
-      await tabTo(page, page.getByRole('tab', { name: 'Ask Agent' }))
+      await tabTo(page, page.getByRole('radio', { name: 'Ask Agent' }))
       await page.keyboard.press('ArrowRight')
       await expect(command(page)).toBeFocused()
       await enter()

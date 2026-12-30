@@ -51,7 +51,10 @@ export function DropZone({ state, message, onFile }: Props) {
         }}
       />
       <Icon key={mode} name={icon} />
-      <span className="text-[22px] leading-[1.25] font-medium tracking-[-0.03em]" aria-live="polite">
+      <span
+        className="text-[22px] leading-[1.25] font-medium tracking-[-0.03em]"
+        role={mode === 'error' ? 'alert' : 'status'}
+      >
         {message && mode !== 'drag' ? message : title}
       </span>
       {reading ? <Ramp /> : <span className="ui-small text-secondary">{hint}</span>}

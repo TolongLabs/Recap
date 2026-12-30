@@ -6,6 +6,7 @@ import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { openTemplates, recapSchema, TEMPLATES, type Recap } from '@recap/core'
+import { summary } from './summary.ts'
 
 const unsafeText = /[\p{Cc}\p{Zl}\p{Zp}\p{Bidi_Control}]/u
 
@@ -129,41 +130,6 @@ async function save(folder: string, poster: string, json: string, png: Uint8Arra
   }
 }
 
-function summary({ agents, habits, github, period }: Recap) {
-  const lines: string[] = []
-  if (agents) {
-    const months = agents.missingMonths.map((month) =>
-      new Date(Date.UTC(period.year, month - 1)).toLocaleString('en', { month: 'long', timeZone: 'UTC' })
-    )
-    lines.push(`Tokens: ${agents.tokens}`, `Missing months: ${months.join(', ') || 'none'}`)
-    for (const agent of agents.byAgent) lines.push(`${agent.name}: ${agent.tokens} tokens`)
-    for (const model of agents.byModel) lines.push(`${model.name}: ${model.tokens} tokens`)
-    if (agents.costUsd !== null) lines.push(`Cost (USD): ${agents.costUsd}`)
-    if (agents.subagents !== null) lines.push(`Subagents: ${agents.subagents}`)
-    if (agents.bestDay) lines.push(`Best day: ${agents.bestDay.date} (${agents.bestDay.tokens} tokens)`)
-  }
-  if (habits) {
-    for (const [key, value] of Object.entries(habits)) {
-      if (typeof value === 'number') lines.push(`${key}: ${value}`)
-    }
-  }
-  if (github) {
-    lines.push(
-      `Contributions: ${github.total}`,
-      `Commits: ${github.commits}`,
-      `Pull requests: ${github.pullRequests}`,
-      `Issues: ${github.issues}`,
-      `Private contributions: ${github.private}`,
-      `Public repositories: ${github.publicRepos}`
-    )
-    if (github.privateRepos !== null) lines.push(`Private repositories: ${github.privateRepos}`)
-    for (const language of github.languages) lines.push(`${language.name}: ${Math.round(language.share * 100)}%`)
-    for (const tool of github.tools) lines.push(`${tool.name}: ${tool.n} projects`)
-    if (github.partial) lines.push('GitHub counts are partial.')
-  }
-  return lines
-}
-
 export async function main(args: string[], io: typeof runtime = runtime): Promise<number> {
   let failure = 'Invalid options. Check the poster, template, name, output folder and year (2020 to 2100).'
   try {
@@ -215,7 +181,7 @@ export async function main(args: string[], io: typeof runtime = runtime): Promis
     const png = await io.render(recap, template)
     failure = 'Could not save the recap. Check the output folder and available space.'
     const { dataPath, imagePath } = await save(config.folder, poster, json + '\n', png)
-    io.print(config.json ? json : [...summary(recap), dataPath, imagePath].join('\n'))
+    io.print(config.json ? json : [...summary(recap), '', `Poster  ${imagePath}`, `Numbers ${dataPath}`].join('\n'))
     if (config.show) {
       try {
         await io.showImage(imagePath)

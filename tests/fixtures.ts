@@ -1,4 +1,5 @@
-import { expect, type Locator, type Page } from '@playwright/test'
+import { test as base, type Locator, type Page } from '@playwright/test'
+import { expect } from '@playwright/test'
 import { recapSchema, type Recap } from '@recap/core'
 import { sample } from '@recap/core/sample'
 
@@ -47,7 +48,18 @@ export function file(data: unknown) {
 
 export const button = (scope: Page | Locator, name: string | RegExp) => scope.getByRole('button', { name, exact: true })
 export const heading = (page: Page, name: string) => page.getByRole('heading', { name, exact: true })
-export const command = (page: Page) => page.getByRole('tab', { name: 'Command', exact: true })
+export const source = (page: Page, name: string) => page.getByRole('radio', { name, exact: true })
+export const command = (page: Page) => source(page, 'Command')
+
+/** The site with GitHub lookup switched on, as it is once the owner has added the token. */
+export const test = base.extend({
+  page: async ({ page }, use) => {
+    await page.route('**/api/health', (route) => route.fulfill({ json: { ok: true, github: true } }))
+    // Listening early makes the browser hand over file pickers before the first key press.
+    page.on('filechooser', () => undefined)
+    await use(page)
+  }
+})
 export const pick = (page: Page) => button(page, 'Pick a Template')
 export const finish = (page: Page) => button(page, 'Finish Poster')
 

@@ -108,6 +108,8 @@ export function startField(canvas: HTMLCanvasElement, image: HTMLImageElement, s
 
   const cursor = { x: 0, y: 0, strength: 0, target: 0 }
   let ratio = 1
+  let sharpest = 2
+  let slow = 0
   let frame = 0
   let seconds = STILL
   let last = 0
@@ -119,6 +121,13 @@ export function startField(canvas: HTMLCanvasElement, image: HTMLImageElement, s
   }
   const tick = (now: number) => {
     const step = Math.min((now - last) / 1000, 0.05)
+    // Under about 35 frames a second for a while, draw fewer pixels.
+    slow = Math.max(0, slow + (now - last > 28 ? 1 : -1))
+    if (slow > 45 && ratio > 1) {
+      sharpest = 1
+      slow = 0
+      resize()
+    }
     last = now
     seconds += step
     cursor.strength += (cursor.target - cursor.strength) * (1 - Math.exp(-step * (cursor.target ? 9 : 3.5)))
@@ -126,7 +135,7 @@ export function startField(canvas: HTMLCanvasElement, image: HTMLImageElement, s
     frame = requestAnimationFrame(tick)
   }
   const resize = () => {
-    ratio = Math.min(devicePixelRatio, 2)
+    ratio = Math.min(devicePixelRatio, sharpest)
     canvas.width = Math.round(canvas.clientWidth * ratio)
     canvas.height = Math.round(canvas.clientHeight * ratio)
     gl.viewport(0, 0, canvas.width, canvas.height)

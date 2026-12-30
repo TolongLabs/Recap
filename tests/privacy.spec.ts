@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test'
-import { button, chooseFile, finish, numbers, openCommand, pick } from './fixtures'
+import { expect } from '@playwright/test'
+import { button, chooseFile, finish, numbers, openCommand, pick, test } from './fixtures'
 
 test.use({ serviceWorkers: 'block' })
 

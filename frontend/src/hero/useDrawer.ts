@@ -3,6 +3,7 @@ import type { State } from '../state.ts'
 
 const SNAP = 0.35
 const REST = 140
+const TOUCH = ['touchstart', 'touchend', 'touchcancel'] as const
 const clamp = (value: number) => Math.min(1, Math.max(0, value))
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -52,14 +53,31 @@ export function useDrawer(
 
   useEffect(() => {
     if (drawer === 'open') return
-    let timer = 0
+    let watch = 0
+    let touching = false
+    // Settles once the page has been still for a moment. Counting frames as well as time means a
+    // slow computer that stutters mid-scroll is not mistaken for someone letting go.
+    const rest = () => {
+      cancelAnimationFrame(watch)
+      if (touching || settling.current || progress.current <= 0) return
+      const since = performance.now()
+      let frames = 0
+      const look = () => {
+        if (++frames < 8 || performance.now() - since < REST) watch = requestAnimationFrame(look)
+        else settle(progress.current > SNAP ? 1 : 0)
+      }
+      watch = requestAnimationFrame(look)
+    }
+    const onTouch = (event: TouchEvent) => {
+      touching = event.touches.length > 0
+      rest()
+    }
     const onScroll = () => {
       if (settling.current) return
       const now = clamp(scrollY / innerHeight)
       paint(now)
-      clearTimeout(timer)
       if (now >= 0.995) settle(1)
-      else if (now > 0) timer = window.setTimeout(() => settle(now > SNAP ? 1 : 0), REST)
+      else rest()
     }
     const onKey = (event: KeyboardEvent) => {
       const typing = event.target instanceof HTMLElement && event.target.closest('button, a, input')
@@ -69,10 +87,12 @@ export function useDrawer(
     }
     addEventListener('scroll', onScroll, { passive: true })
     addEventListener('keydown', onKey)
+    for (const name of TOUCH) addEventListener(name, onTouch, { passive: true })
     return () => {
-      clearTimeout(timer)
+      cancelAnimationFrame(watch)
       removeEventListener('scroll', onScroll)
       removeEventListener('keydown', onKey)
+      for (const name of TOUCH) removeEventListener(name, onTouch)
     }
   }, [drawer, paint, settle])
 
