@@ -156,6 +156,7 @@ for (const [width, height] of sizes) {
         if (long) {
           await chooseFile(page, { ...data, person: { ...data.person, name: data.person.name + 'x' } })
           await expect(page.getByRole('alert')).toContainText(/name/i)
+          await expect(button(page, 'Numbers')).toBeDisabled()
           await fits(page, 'Choose File')
         }
         await chooseFile(page, data)
