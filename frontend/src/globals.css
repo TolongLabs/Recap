@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './hero/hero.css';
 
 /* Same names and values as the Figma collections Website · Colour, Size and Motion. */
 :root {
@@ -82,4 +83,8 @@
   --duration-develop: 900ms;
   --duration-confetti: 4200ms;
   --stagger-item: 45ms;
+}
+
+body {
+  background: var(--bg-page);
 }

@@ -109,3 +109,6 @@ frontend/public/cli.tgz
 .dev.vars
 recap.json
 recap-*.png
+
+test-results/
+playwright-report/
