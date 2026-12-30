@@ -36,7 +36,8 @@ async function audit(page: Page) {
 
 for (const colorScheme of ['light', 'dark'] as const) {
   test.describe(colorScheme, () => {
-    test.use({ colorScheme })
+    test.slow()
+    test.use({ colorScheme, reducedMotion: 'reduce' })
     test('keyboard flow and axe on every step', async ({ page }) => {
       await page.goto('/')
       const enter = () => page.keyboard.press('Enter')

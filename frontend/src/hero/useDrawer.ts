@@ -53,13 +53,20 @@ export function useDrawer(
 
   useEffect(() => {
     if (drawer === 'open') return
-    let timer = 0
+    let watch = 0
     let touching = false
+    // Settles once the page has been still for a moment. Counting frames as well as time means a
+    // slow computer that stutters mid-scroll is not mistaken for someone letting go.
     const rest = () => {
-      clearTimeout(timer)
-      // A finger that pauses still holds the drawer.
-      if (!touching && !settling.current && progress.current > 0)
-        timer = window.setTimeout(() => settle(progress.current > SNAP ? 1 : 0), REST)
+      cancelAnimationFrame(watch)
+      if (touching || settling.current || progress.current <= 0) return
+      const since = performance.now()
+      let frames = 0
+      const look = () => {
+        if (++frames < 8 || performance.now() - since < REST) watch = requestAnimationFrame(look)
+        else settle(progress.current > SNAP ? 1 : 0)
+      }
+      watch = requestAnimationFrame(look)
     }
     const onTouch = (event: TouchEvent) => {
       touching = event.touches.length > 0
@@ -82,7 +89,7 @@ export function useDrawer(
     addEventListener('keydown', onKey)
     for (const name of TOUCH) addEventListener(name, onTouch, { passive: true })
     return () => {
-      clearTimeout(timer)
+      cancelAnimationFrame(watch)
       removeEventListener('scroll', onScroll)
       removeEventListener('keydown', onKey)
       for (const name of TOUCH) removeEventListener(name, onTouch)

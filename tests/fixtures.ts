@@ -55,6 +55,8 @@ export const command = (page: Page) => source(page, 'Command')
 export const test = base.extend({
   page: async ({ page }, use) => {
     await page.route('**/api/health', (route) => route.fulfill({ json: { ok: true, github: true } }))
+    // Listening early makes the browser hand over file pickers before the first key press.
+    page.on('filechooser', () => undefined)
     await use(page)
   }
 })
