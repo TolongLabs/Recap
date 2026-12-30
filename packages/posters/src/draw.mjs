@@ -23,10 +23,20 @@ export const setFont = (key, buffer) => {
 const f1 = (n) => Math.round(n * 10) / 10
 export const esc = (s) =>
   String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+// Choose the same face for measuring and drawing. Try the bundled fonts
+// before replacing an unsupported character with a visible question mark.
+function face(text, font) {
+  const covers = (f) => [...text].every((c) => f.charToGlyphIndex(c) !== 0)
+  const preferred = fonts[font]
+  if (covers(preferred)) return [text, preferred]
+  const alternate = Object.values(fonts).find(covers)
+  if (alternate) return [text, alternate]
+  return [[...text].map((c) => (preferred.charToGlyphIndex(c) ? c : '?')).join(''), preferred]
+}
 const NOLIG = { liga: false, rlig: false }
 export function measure(s, size, font, ls = 0) {
-  const F = fonts[font]
-  return F.getAdvanceWidth(s, size, { kerning: true, features: NOLIG }) + (ls / 100) * size * [...s].length
+  const [text, F] = face(String(s), font)
+  return F.getAdvanceWidth(text, size, { kerning: true, features: NOLIG }) + (ls / 100) * size * [...text].length
 }
 export class Board {
   constructor(colors) {
@@ -41,8 +51,7 @@ export class Board {
   }
   // x is the left edge, the right edge (r) or the centre (c); y is the top of a line box as tall as the type size.
   text(s, x, y, size, font, k, o = {}) {
-    s = String(s)
-    const F = fonts[font]
+    const [text, F] = face(String(s), font)
     let ls = o.ls || 0,
       w = measure(s, size, font, ls)
     if (o.fit && w > o.fit) {
@@ -57,7 +66,7 @@ export class Board {
     const x0 = o.r ? x - w : o.c ? x - w / 2 : x
     let p = '',
       cx = x0
-    const gl = F.stringToGlyphs(s, { features: NOLIG })
+    const gl = F.stringToGlyphs(text, { features: NOLIG })
     gl.forEach((g, i) => {
       p += g.getPath(cx, base, size).toPathData(1)
       cx +=
