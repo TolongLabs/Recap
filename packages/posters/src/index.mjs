@@ -1,5 +1,5 @@
 import { blueprint, facts, flip, pentagon, stack } from './campus.mjs'
-import { invaders, pilot, radar, terrain, voice } from './cockpit.mjs'
+import { invaders, pilot, radar, terrain, voice } from './cockpit.ts'
 
 export { FONT_FILES, setFont } from './draw.mjs'
 

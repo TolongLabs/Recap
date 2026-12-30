@@ -1,5 +1,5 @@
 import { Board, measure, n0, pct, hour } from './draw.mjs'
-import { CREW } from './cockpit.mjs'
+import { CREW } from './cockpit.ts'
 const C = {
   ink: '#041573',
   cobalt: '#071aa2',
