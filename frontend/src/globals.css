@@ -1,6 +1,5 @@
 @import 'tailwindcss';
 @import './hero/hero.css';
-@import './ui/ui.css';
 
 /* Same names and values as the Figma collections Website · Colour, Size and Motion. */
 :root {

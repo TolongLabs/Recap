@@ -4,7 +4,14 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
-const typescript = ['frontend/**/*.{ts,tsx}', 'packages/**/*.ts', 'server/**/*.ts', 'scripts/*.ts', 'vitest.config.mts']
+const typescript = [
+  'frontend/**/*.{ts,tsx}',
+  'packages/**/*.ts',
+  'server/**/*.ts',
+  'scripts/*.ts',
+  'tests/*.ts',
+  'vitest.config.mts'
+]
 
 export default [
   { ignores: ['**/node_modules/**', '**/dist/**', '**/.wrangler/**', '**/*.d.ts', 'docs/**', '.*/**'] },
