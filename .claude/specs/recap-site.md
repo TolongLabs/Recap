@@ -87,7 +87,8 @@ type State = {
 
 - Cell size: 8 px, 7 px under 640 px wide, 10 px over 2200 px wide.
 - Level: luminance stretched between its 1st and 99th percentile, raised to 0.85, times 3, plus 0.12, plus 0.95 of a 4 x 4 Bayer offset. The dots take the painting's own colour over `#07262b`.
-- The cursor develops a soft circle, 120 px in radius, back into the painting. It heals over 900 ms.
+- **Wave.** Two uneven swells travel left to right, one pass in 9 s. On a crest each dot grows from its resting size to 0.76 of a cell, past its neighbours, so the painting shows whole. The fade on both sides is long, with no visible edge. The working version is `frontend/src/hero/field.ts`: keep its look.
+- The cursor raises a soft crest of its own, about 240 px in radius, which sinks after the cursor leaves.
 - The image is anchored to the bottom, so the peaks stay in view in a short window.
 - A still frame of the field, saved as an image, paints first and is the LCP element. The canvas fades in over it. With no WebGL2 or with reduced motion, the still frame stays.
 - Stop drawing when the drawer is open or the tab is hidden. Cap the pixel ratio at 2.
