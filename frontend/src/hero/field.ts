@@ -59,7 +59,7 @@ void main() {
 // The moment that shows a crest over the peak: the first paint, and the whole hero with reduced motion.
 export const STILL = 7
 
-const cellFor = (width: number) => (width < 640 ? 7 : width > 2200 ? 10 : 8)
+const cellFor = (width: number) => (width < 640 ? 4.5 : width > 2200 ? 6.5 : 5)
 
 function lightRange(image: HTMLImageElement): [number, number] {
   const canvas = new OffscreenCanvas(96, 96)
