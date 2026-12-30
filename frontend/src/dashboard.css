@@ -15,6 +15,15 @@
   min-height: 0;
 }
 
+/* Fully covered by the hero, so it is not painted until the hero lifts. */
+.drawer-root[data-drawer='closed']:not([data-lifted]) .dashboard {
+  visibility: hidden;
+}
+
+.dashboard[data-asleep] img {
+  display: none;
+}
+
 .dashboard-stage {
   padding: 12px 12px 12px 0;
 }

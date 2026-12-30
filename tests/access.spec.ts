@@ -20,6 +20,16 @@ async function settled(page: Page) {
   )
 }
 
+/**
+ * Firefox can crash when a scan reads ARIA element references such as `ariaLabelledByElements`.
+ * The site only sets the plain `aria-*` attributes, which axe reads when these are missing.
+ */
+function hideElementReferences() {
+  for (const name of Object.getOwnPropertyNames(Element.prototype)) {
+    if (/^aria\w+Elements?$/.test(name)) Reflect.deleteProperty(Element.prototype, name)
+  }
+}
+
 async function audit(page: Page) {
   await settled(page)
   const { violations } = await new AxeBuilder({ page }).analyze()
@@ -38,7 +48,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
   test.describe(colorScheme, () => {
     test.slow()
     test.use({ colorScheme, reducedMotion: 'reduce' })
-    test('keyboard flow and axe on every step', async ({ page }) => {
+    test('keyboard flow and axe on every step', async ({ page, browserName }) => {
+      if (browserName === 'firefox') await page.addInitScript(hideElementReferences)
       await page.goto('/')
       const enter = () => page.keyboard.press('Enter')
       await tabTo(page, button(page, 'Make My Poster'))

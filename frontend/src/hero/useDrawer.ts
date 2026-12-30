@@ -24,6 +24,7 @@ export function useDrawer(
     (value: number) => {
       progress.current = value
       root.current?.style.setProperty('--drawer', value.toFixed(4))
+      root.current?.toggleAttribute('data-lifted', value > 0)
     },
     [root]
   )
