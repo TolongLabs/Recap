@@ -4,8 +4,8 @@ import { POSTERS, type Plates } from './index.mjs'
 
 let initialized: Promise<void> | undefined
 
-function rasterize(svg: string): Uint8Array {
-  const renderer = new Resvg(svg)
+function rasterize(svg: string, width: number): Uint8Array {
+  const renderer = new Resvg(svg, { fitTo: { mode: 'width', value: width } })
   try {
     const image = renderer.render()
     try {
@@ -16,14 +16,6 @@ function rasterize(svg: string): Uint8Array {
   } finally {
     renderer.free()
   }
-}
-
-function base64(bytes: Uint8Array): string {
-  let binary = ''
-  for (let i = 0; i < bytes.length; i += 16384) {
-    binary += String.fromCharCode(...bytes.subarray(i, i + 16384))
-  }
-  return btoa(binary)
 }
 
 export async function renderPng(
@@ -44,10 +36,6 @@ export async function renderPng(
   }
 
   await (initialized ??= initWasm(wasm))
-  const png = rasterize(draw(recap, plates))
-  if (entry.poster === 'still-building') return png
-
-  return rasterize(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350"><image width="1080" height="1350" href="data:image/png;base64,${base64(png)}"/></svg>`
-  )
+  // One Last Run is drawn at 1920 x 2400 and saved at LinkedIn's 1080 x 1350.
+  return rasterize(draw(recap, plates), entry.poster === 'still-building' ? 1920 : 1080)
 }

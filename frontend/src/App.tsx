@@ -9,6 +9,7 @@ import { fileName, POSTER, savePng } from './savePoster.ts'
 import { Stage } from './stage/Stage.tsx'
 import { initialState, reduce, type State } from './state.ts'
 import { Notice } from './ui/index.ts'
+import { useAwake } from './useAwake.ts'
 import { useStepHistory } from './useStepHistory.ts'
 
 const start = (): State => ({
@@ -39,6 +40,7 @@ export function App() {
     send({ type: 'drawer', to })
   }, [])
   useStepHistory(state.step, send)
+  const awake = useAwake(state.drawer === 'open')
   const { open, close } = useDrawer(root, state.drawer, change)
   const isOpen = state.drawer === 'open'
 
@@ -98,7 +100,7 @@ export function App() {
       style={{ ['--drawer' as string]: isOpen ? 1 : 0 }}
     >
       <Hero hidden={isOpen} onOpen={open} />
-      <main inert={!isOpen} className="drawer-under dashboard">
+      <main inert={!isOpen} className="drawer-under dashboard" data-asleep={!awake || undefined}>
         <Panel
           state={state}
           send={send}
@@ -110,7 +112,7 @@ export function App() {
           onWarmFinish={warmFinish}
         />
         <div className="dashboard-stage" data-finishing={state.finish === 'open' || undefined}>
-          <Stage state={state} send={send} posterRef={poster} />
+          {awake ? <Stage state={state} send={send} posterRef={poster} /> : null}
         </div>
         {saved ? (
           <div className="dashboard-notice">
