@@ -5,16 +5,22 @@
   "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "exports": {
-    ".": "./src/index.mjs"
+    ".": "./src/index.mjs",
+    "./browser": "./src/browser.ts",
+    "./png": "./src/png.ts",
+    "./node": "./src/node.mjs"
   },
   "scripts": {
+    "typecheck": "tsc --noEmit",
     "render": "bun src/render.mjs"
   },
   "dependencies": {
     "@recap/core": "workspace:*",
-    "opentype.js": "2.0.2"
+    "opentype.js": "2.0.2",
+    "@resvg/resvg-wasm": "2.6.2"
   },
   "devDependencies": {
-    "@resvg/resvg-js": "2.6.2"
+    "@resvg/resvg-js": "2.6.2",
+    "vite": "^8.4.0"
   }
 }

@@ -13,7 +13,7 @@
   ],
   "scripts": {
     "dev": "bun run --filter frontend dev",
-    "build": "bun run --filter frontend build",
+    "build": "bun run --filter @recap/cli pack:cli && bun run --filter frontend build",
     "posters": "bun run --filter @recap/posters render",
     "lint": "eslint --max-warnings 0",
     "typecheck": "bun run --filter '*' typecheck && tsc --noEmit -p scripts/tsconfig.json && tsc --noEmit -p tests/tsconfig.json",
