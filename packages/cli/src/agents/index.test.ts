@@ -77,9 +77,9 @@ it('requests offline local days and sums each report across leap day', async () 
       { name: 'Claude Code', tokens: 24 }
     ],
     byModel: [
-      { name: 'claude-opus', family: 'claude', tokens: 20 },
-      { name: 'gpt-6.2', family: 'gpt', tokens: 20 },
-      { name: 'gemini-4', family: 'gemini', tokens: 20 }
+      { name: 'Opus', family: 'claude', tokens: 20 },
+      { name: 'GPT-6.2', family: 'gpt', tokens: 20 },
+      { name: 'Gemini 4', family: 'gemini', tokens: 20 }
     ]
   })
 })
@@ -98,7 +98,7 @@ it('keeps paths out of names', async () => {
     totals: { totalTokens: 30 }
   })
   const result = await readAgents(2024)
-  expect(result.byModel).toEqual([{ name: 'safe-1', family: 'other', tokens: 10 }])
+  expect(result.byModel).toEqual([{ name: 'Safe 1', family: 'other', tokens: 10 }])
   expect(JSON.stringify(result)).not.toContain('marker')
 })
 

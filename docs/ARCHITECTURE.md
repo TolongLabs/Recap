@@ -29,3 +29,5 @@ flowchart LR
 | `server`           | `/api/health` and the public GitHub lookup. Stores nothing                                 |
 
 The command is packed as `cli.tgz` during the build and served by the site as a static file, so `npx https://recap.tolonglabs.workers.dev/cli.tgz` runs it with no npm account or publish step. `bunx` cannot run a package from a web address.
+
+The site shows the command address with a version taken from the packed file, because `npx` keeps running an old copy of an address it has seen. Model totals can add up to about 1% less than the token total: `ccusage` counts some Antigravity tokens without naming their model.

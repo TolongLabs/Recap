@@ -1,6 +1,7 @@
 import { openTemplates, recapSchema } from '@recap/core'
 import { sample } from '@recap/core/sample'
 import { expect, it, vi } from 'vitest'
+import { commandUrl } from '../export/command'
 import { formatAmount, parseAmount, shortAmount } from './amounts'
 import { lookupUser } from './lookup'
 import { promptFor } from './prompts'
@@ -24,7 +25,7 @@ it.each(['', '12,60', '-2', '2.1', '1e9', '9007199254740992'])('rejects %s', (va
 it('shares the prompt across agents', () => {
   const expected = `Make my 2026 coding recap poster.
 
-1. Run: npx --yes https://recap.tolonglabs.workers.dev/cli.tgz --poster one-last-run --template token-invaders
+1. Run: npx --yes "${commandUrl}" --poster one-last-run --template token-invaders
 2. It reads my local agent logs and uploads nothing.
 3. Show me the numbers it found, and any months with missing logs.
 4. Open the PNG and tell me where it is saved.

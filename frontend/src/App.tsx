@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import type { Box } from './finish/CardScene.tsx'
 import { FinishDialog, warmFinish } from './finish/FinishDialog.tsx'
+import { exportPoster } from './export/index.ts'
 import { Hero } from './hero/Hero.tsx'
 import { useDrawer } from './hero/useDrawer.ts'
 import { Panel } from './panel/Panel.tsx'
-import { fileName, POSTER, renderPng, savePng } from './savePoster.ts'
+import { fileName, POSTER, savePng } from './savePoster.ts'
 import { Stage } from './stage/Stage.tsx'
 import { initialState, reduce, type State } from './state.ts'
 import { Notice } from './ui/index.ts'
@@ -67,7 +68,7 @@ export function App() {
     const mine = ++job.current
     send({ type: 'finish', to: 'rendering' })
     try {
-      const blob = await renderPng(state.poster, state.template[state.poster], state.recap)
+      const blob = await exportPoster(state.recap, state.template[state.poster])
       if (mine !== job.current) return
       setPng({ blob, url: URL.createObjectURL(blob) })
       setFrom(boxOf(poster.current))

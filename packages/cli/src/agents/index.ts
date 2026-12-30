@@ -2,6 +2,7 @@ import { execFile } from 'node:child_process'
 import { createRequire } from 'node:module'
 import type { Recap } from '@recap/core'
 import { countSubagents } from '../habits/index.ts'
+import { modelName } from './names.ts'
 
 type Agents = NonNullable<Recap['agents']>
 const names = new Map([
@@ -58,6 +59,7 @@ function summarize(year: number, input: unknown): Agents {
   const daily = Array.from({ length: (Date.UTC(year + 1, 0, 1) - start) / 86400000 }, () => 0)
   const agents = new Map<string, number>()
   const models = new Map<string, number>()
+  const families = new Map<string, ReturnType<typeof family>>()
   const logged = new Set<number>()
   const periods = new Set<string>()
   let costUsd: number | null = 0
@@ -101,7 +103,9 @@ function summarize(year: number, input: unknown): Agents {
         count(model.cacheCreationTokens) +
         count(model.cacheReadTokens)
       if (/^[a-z0-9][a-z0-9._-]{0,39}$/i.test(name) && !name.includes('..')) {
-        models.set(name, count((models.get(name) ?? 0) + total))
+        const shown = modelName(name)
+        models.set(shown, count((models.get(shown) ?? 0) + total))
+        families.set(shown, family(name))
       }
     }
   }
@@ -116,7 +120,7 @@ function summarize(year: number, input: unknown): Agents {
     subagents: null,
     bestDay: { date: new Date(start + daily.indexOf(peak) * 86400000).toISOString().slice(0, 10), tokens: peak },
     byAgent: sorted(agents),
-    byModel: sorted(models).map((model) => ({ ...model, family: family(model.name) })),
+    byModel: sorted(models).map((model) => ({ ...model, family: families.get(model.name) ?? 'other' })),
     missingMonths: Array.from({ length: months }, (_, i) => i + 1).filter((month) => !logged.has(month))
   }
 }

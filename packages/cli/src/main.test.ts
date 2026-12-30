@@ -89,7 +89,7 @@ it('uses the defaults and opens the exact file it saved', async () => {
   expect(await readFile(image)).toEqual(Buffer.from(png))
   expect(io.showImage).toHaveBeenCalledWith(image)
   const output = io.print.mock.calls[0]?.[0]
-  for (const text of ['Tokens: 17', 'February, March', json, image]) expect(output).toContain(text)
+  for (const text of ['(17)', 'No logs found for February, March', json, image]) expect(output).toContain(text)
 })
 
 it('reserves pairs exclusively even for concurrent calls and one-sided collisions', async () => {
