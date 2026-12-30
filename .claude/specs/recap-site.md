@@ -85,9 +85,10 @@ type State = {
 
 **Field.** One WebGL2 quad with no library. The shader samples `hero-wide.webp`, or `hero-tall.webp` when the window is taller than wide, once per cell, and draws one of four marks: blank, middle dot, bullet, circle, at radii 0, 0.15, 0.30 and 0.44 of the cell.
 
-- Cell size: 8 px, 7 px under 640 px wide, 10 px over 2200 px wide.
+- Cell size: 5 px, 4.5 px under 640 px wide, 6.5 px over 2200 px wide.
 - Level: luminance stretched between its 1st and 99th percentile, raised to 0.85, times 3, plus 0.12, plus 0.95 of a 4 x 4 Bayer offset. The dots take the painting's own colour over `#07262b`.
-- The cursor develops a soft circle, 120 px in radius, back into the painting. It heals over 900 ms.
+- **Wave.** Two uneven swells travel left to right, one pass in 9 s. On a crest each dot grows from its resting size to 0.76 of a cell, past its neighbours, so the painting shows whole. The fade on both sides is long, with no visible edge. The working version is `frontend/src/hero/field.ts`: keep its look.
+- The cursor raises a soft crest of its own, about 240 px in radius, which sinks after the cursor leaves.
 - The image is anchored to the bottom, so the peaks stay in view in a short window.
 - A still frame of the field, saved as an image, paints first and is the LCP element. The canvas fades in over it. With no WebGL2 or with reduced motion, the still frame stays.
 - Stop drawing when the drawer is open or the tab is hidden. Cap the pixel ratio at 2.
@@ -236,14 +237,16 @@ Each package edits only its own files. A change to another package's file goes t
 
 The lead keeps 0, 1 and 2, because they depend on feel. The other ten are fully described and can go to workers. The owner picks the models, and they are written here before dispatch:
 
-| Packages | Model                     | Fallback                  |
-| -------- | ------------------------- | ------------------------- |
-| 3 to 12  | Not chosen, ask the owner | Not chosen, ask the owner |
+| Packages | Model                          | Fallback                    |
+| -------- | ------------------------------ | --------------------------- |
+| 3 to 12  | `codex2/gpt-6.3-astra`, medium | `meta/muse-ember-1.1`, paid |
+
+**Two leads.** Lead A owns packages 0, 1, 2, 8, 9, 10 and 12 (`frontend/`, `tests/`), joins the parts and deploys. Lead B owns packages 3, 4, 5, 6, 7 and 11 (`packages/`, `server/`, `frontend/src/export/`). Each lead works in its own checkout, runs at most three workers at once, and merges only its own pull requests. A change to `packages/core/src/recap.ts` or `templates.ts` needs a pull request that the other lead has read.
 
 ## Waves
 
 1. **Lead:** package 0, merged first.
-2. **At the same time, up to 10 workers:** packages 3 to 12, each in its own Git worktree and pull request. The lead builds 1 and 2 meanwhile. Package 10 starts with the current SVG functions, and package 12 starts with the state names, so neither waits.
+2. **At the same time, up to three workers for each lead:** packages 3 to 12, each in its own Git worktree and pull request. The lead builds 1 and 2 meanwhile. Package 10 starts with the current SVG functions, and package 12 starts with the state names, so neither waits.
 3. **Lead:** read each diff, run its checks, look at its screens beside Figma, then merge in the order 7, 3, 4, 5, 6, 11, 8, 10, 9, 12.
 4. **Lead:** join the parts, run every check, fix, then deploy.
 
