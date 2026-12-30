@@ -2,18 +2,31 @@
   "name": "@recap/cli",
   "version": "0.1.0",
   "private": true,
-  "license": "SEE LICENSE IN LICENSE",
+  "license": "SEE LICENSE IN dist/LICENSE",
   "type": "module",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "pack:cli": "node build.mjs"
   },
   "dependencies": {
     "ccusage": "20.1.7"
   },
   "devDependencies": {
-    "@recap/core": "workspace:*"
-  }
+    "@recap/core": "workspace:*",
+    "@recap/posters": "workspace:*",
+    "@resvg/resvg-wasm": "2.6.2",
+    "esbuild": "0.28.2"
+  },
+  "bin": {
+    "recap": "dist/bin/main.mjs"
+  },
+  "files": [
+    "dist/bin/main.mjs",
+    "dist/assets",
+    "dist/LICENSE",
+    "dist/THIRD-PARTY-NOTICES.md"
+  ]
 }
