@@ -1,0 +1,198 @@
+.poster-stage {
+  position: relative;
+  container-type: size;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-stage);
+  color: var(--text-on-stage);
+}
+
+.poster-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('/art/hero-wide.webp') center / cover;
+  mask: radial-gradient(circle, currentColor 35%, transparent 42%) center / calc(2 * var(--spacing))
+    calc(2 * var(--spacing));
+  opacity: 0.42;
+}
+
+.stage-layout {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100%;
+  padding: clamp(calc(2 * var(--spacing)), 4cqmin, calc(8 * var(--spacing)));
+  gap: clamp(calc(2 * var(--spacing)), 5cqh, calc(12 * var(--spacing)));
+}
+
+.stage-space {
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+
+.stage-poster {
+  position: relative;
+  width: min(100cqw, 80cqh);
+  aspect-ratio: 4 / 5;
+  text-align: center;
+}
+
+[data-shape='landscape'] .stage-poster {
+  width: min(100cqw, 100cqh * 16 / 9);
+  aspect-ratio: 16 / 9;
+}
+
+.stage-thumbs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  width: 100%;
+  max-width: calc(145 * var(--spacing));
+  justify-self: center;
+  gap: clamp(2 * var(--spacing), 2cqw, 4 * var(--spacing));
+}
+
+[data-shape='landscape'] .stage-thumbs {
+  max-width: calc(204 * var(--spacing));
+}
+
+.stage-thumbs .ui-thumb {
+  min-width: 0;
+}
+
+.stage-thumbs .ui-art {
+  width: min(100%, 16cqh, 24 * var(--spacing));
+  background: var(--bg-stage) url('../../../packages/posters/assets/plates/cockpit.jpg') center / cover;
+}
+
+[data-shape='landscape'] .stage-thumbs .ui-art {
+  width: min(100%, 22cqh);
+  background-image: url('../../../packages/posters/assets/plates/campus.jpg');
+}
+
+.stage-thumbs .ui-thumb > span:nth-child(2) {
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+@container (width < 650px) or (height < 420px) {
+  .stage-thumbs .ui-thumb > span:nth-child(2) {
+    display: none;
+  }
+
+  .stage-thumbs .ui-thumb {
+    min-height: calc(12 * var(--spacing));
+    justify-content: center;
+  }
+
+  .stage-thumbs .ui-thumb:disabled .ui-art::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--bg-stage);
+    opacity: 0.42;
+  }
+}
+
+.stage-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+@property --stage-dot {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+
+.stage-in,
+.stage-out {
+  mask: radial-gradient(circle, currentColor var(--stage-dot), transparent calc(var(--stage-dot) + 2%)) center /
+    calc(3 * var(--spacing)) calc(3 * var(--spacing));
+  animation: stage-break var(--duration-develop) both;
+}
+
+.stage-in {
+  --stage-direction: to right;
+  mask-image:
+    radial-gradient(circle, currentColor var(--stage-dot), transparent calc(var(--stage-dot) + 2%)),
+    linear-gradient(var(--stage-direction), currentColor 40%, transparent 60%);
+  mask-size:
+    calc(3 * var(--spacing)) calc(3 * var(--spacing)),
+    300% 100%;
+  mask-composite: intersect;
+  animation-name: stage-develop;
+}
+
+[data-side='right'] .stage-in {
+  --stage-direction: to left;
+  --stage-start: 0% center;
+  --stage-end: 100% center;
+}
+
+@keyframes stage-break {
+  0% {
+    --stage-dot: 100%;
+  }
+  45%,
+  100% {
+    --stage-dot: 0%;
+    opacity: 0;
+  }
+}
+
+@keyframes stage-develop {
+  0%,
+  30% {
+    --stage-dot: 0%;
+    mask-position: center, var(--stage-start, 100% center);
+  }
+  100% {
+    --stage-dot: 100%;
+    mask-position: center, var(--stage-end, 0% center);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage-art .stage-in,
+  .stage-art .stage-out {
+    mask: none;
+    animation: stage-fade var(--duration-quick) both;
+  }
+  .stage-art .stage-out {
+    animation-direction: reverse;
+  }
+}
+
+@keyframes stage-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+[data-side='bottom'] .stage-in {
+  --stage-direction: to top;
+  --stage-start: center 0%;
+  --stage-end: center 100%;
+  mask-size:
+    calc(3 * var(--spacing)) calc(3 * var(--spacing)),
+    100% 300%;
+}
+
+.stage-notice {
+  position: absolute;
+  inset: calc(2 * var(--spacing)) 0 auto;
+  text-align: center;
+  pointer-events: none;
+}
+
+[inert] .stage-art img {
+  animation-play-state: paused;
+}

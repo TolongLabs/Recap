@@ -1,11 +1,11 @@
-import { expect, test, type Page } from '@playwright/test'
-import { button, heading } from './fixtures'
+import { expect, type Page } from '@playwright/test'
+import { button, heading, test } from './fixtures'
 
 const make = (page: Page) => button(page, 'Make My Poster')
 
 async function opened(page: Page) {
   await expect(heading(page, 'Choose Your Poster')).toBeFocused()
-  await expect(make(page)).toHaveCount(0)
+  await expect(page.getByLabel('Welcome')).toHaveAttribute('inert')
   await expect
     .poll(() => page.evaluate(() => document.documentElement.scrollHeight - innerHeight))
     .toBeLessThanOrEqual(0)
@@ -13,12 +13,12 @@ async function opened(page: Page) {
 
 test('button opens and the logo closes the drawer', async ({ page }) => {
   await page.goto('/')
-  await expect(button(page, 'Poster')).toHaveCount(0)
+  await expect(page.locator('main')).toHaveAttribute('inert')
   await make(page).click()
   await opened(page)
   await button(page, /Re:26|TolongLabs/i).click()
   await expect(make(page)).toBeInViewport()
-  await expect(button(page, 'Poster')).toHaveCount(0)
+  await expect(page.locator('main')).toHaveAttribute('inert')
 })
 
 for (const key of ['Enter', 'Space', 'PageDown']) {

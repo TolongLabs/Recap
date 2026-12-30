@@ -64,6 +64,7 @@ export function FinishDialog({ image, ratio, alt, note, from, onDownload, onClos
   const [phone] = useState(() => matchMedia('(pointer: coarse)').matches)
   const hold = useRef<Hold>({ x: 0, y: 0, dragging: false, spinX: 0, spinY: 0, flicked: false, leaving: false })
   const last = useRef({ x: 0, y: 0, moved: 0 })
+  const landing = useRef(0)
   const nothing = useCallback(() => undefined, [])
 
   useEffect(() => {
@@ -78,12 +79,15 @@ export function FinishDialog({ image, ratio, alt, note, from, onDownload, onClos
     }
   }, [ratio])
 
+  // A late timer must not reopen Download for a poster that has changed since.
+  useEffect(() => () => clearTimeout(landing.current), [])
+
   const leave = () => {
     if (leaving) return
     setLeaving(true)
     hold.current.leaving = true
     // The card reports when it lands. This covers a tab that stopped drawing.
-    setTimeout(onClose, flat ? 180 : 900)
+    landing.current = window.setTimeout(onClose, flat ? 180 : 900)
   }
 
   const move = (event: PointerEvent) => {
@@ -119,6 +123,14 @@ export function FinishDialog({ image, ratio, alt, note, from, onDownload, onClos
       aria-label="Your Poster Is Ready"
       data-leaving={leaving || undefined}
       className="finish-dialog"
+      onKeyDown={(event) => {
+        // Keep Tab in the dialog. Browsers let it reach their own toolbar.
+        if (event.key !== 'Tab') return
+        const buttons = [...event.currentTarget.querySelectorAll('button')]
+        const next = buttons.indexOf(document.activeElement as HTMLButtonElement) + (event.shiftKey ? -1 : 1)
+        event.preventDefault()
+        buttons.at(next % buttons.length)?.focus()
+      }}
       onCancel={(event) => {
         event.preventDefault()
         leave()

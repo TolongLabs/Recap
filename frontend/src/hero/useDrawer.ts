@@ -3,6 +3,7 @@ import type { State } from '../state.ts'
 
 const SNAP = 0.35
 const REST = 140
+const TOUCH = ['touchstart', 'touchend', 'touchcancel'] as const
 const clamp = (value: number) => Math.min(1, Math.max(0, value))
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -53,13 +54,23 @@ export function useDrawer(
   useEffect(() => {
     if (drawer === 'open') return
     let timer = 0
+    let touching = false
+    const rest = () => {
+      clearTimeout(timer)
+      // A finger that pauses still holds the drawer.
+      if (!touching && !settling.current && progress.current > 0)
+        timer = window.setTimeout(() => settle(progress.current > SNAP ? 1 : 0), REST)
+    }
+    const onTouch = (event: TouchEvent) => {
+      touching = event.touches.length > 0
+      rest()
+    }
     const onScroll = () => {
       if (settling.current) return
       const now = clamp(scrollY / innerHeight)
       paint(now)
-      clearTimeout(timer)
       if (now >= 0.995) settle(1)
-      else if (now > 0) timer = window.setTimeout(() => settle(now > SNAP ? 1 : 0), REST)
+      else rest()
     }
     const onKey = (event: KeyboardEvent) => {
       const typing = event.target instanceof HTMLElement && event.target.closest('button, a, input')
@@ -69,10 +80,12 @@ export function useDrawer(
     }
     addEventListener('scroll', onScroll, { passive: true })
     addEventListener('keydown', onKey)
+    for (const name of TOUCH) addEventListener(name, onTouch, { passive: true })
     return () => {
       clearTimeout(timer)
       removeEventListener('scroll', onScroll)
       removeEventListener('keydown', onKey)
+      for (const name of TOUCH) removeEventListener(name, onTouch)
     }
   }, [drawer, paint, settle])
 

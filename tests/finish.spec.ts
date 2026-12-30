@@ -1,5 +1,5 @@
-import { expect, test, type Locator, type Page } from '@playwright/test'
-import { button, finish, openCard } from './fixtures'
+import { expect, type Locator, type Page } from '@playwright/test'
+import { button, finish, openCard, test } from './fixtures'
 
 async function checkPNG(page: Page, action: Locator, name: string, width: number, height: number) {
   const pending = page.waitForEvent('download')

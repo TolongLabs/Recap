@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import './hero/hero.css';
+@import './dashboard.css';
 
 /* Same names and values as the Figma collections Website · Colour, Size and Motion. */
 :root {
@@ -47,6 +48,7 @@
 
 @theme inline {
   --font-sans: 'Public Sans Variable', system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
   --color-page: var(--bg-page);
   --color-surface: var(--bg-surface);
   --color-well: var(--bg-well);
