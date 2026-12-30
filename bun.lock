@@ -49,11 +49,17 @@
     "packages/cli": {
       "name": "@recap/cli",
       "version": "0.1.0",
+      "bin": {
+        "recap": "dist/bin/main.mjs",
+      },
       "dependencies": {
         "ccusage": "20.1.7",
       },
       "devDependencies": {
         "@recap/core": "workspace:*",
+        "@recap/posters": "workspace:*",
+        "@resvg/resvg-wasm": "2.6.2",
+        "esbuild": "0.28.2",
       },
     },
     "packages/core": {
