@@ -1,0 +1,42 @@
+.drawer-root {
+  --drawer: 0;
+}
+
+.drawer-hero {
+  transform-origin: 50% 0;
+  transform: perspective(1600px) translateY(calc(var(--drawer) * -104%)) rotateX(calc(var(--drawer) * 6deg));
+  border-radius: 0 0 calc(min(var(--drawer) * 6, 1) * var(--radius-stage))
+    calc(min(var(--drawer) * 6, 1) * var(--radius-stage));
+  box-shadow: 0 28px 60px rgb(8 33 36 / calc(min(var(--drawer) * 8, 1) * 0.42));
+  will-change: transform;
+}
+
+.drawer-under {
+  transform: scale(calc(0.97 + var(--drawer) * 0.03));
+}
+
+/* Open, the dashboard must not be a containing block, or fixed dialogs inside it would shift. */
+[data-drawer='open'] .drawer-under {
+  transform: none;
+}
+
+[data-drawer='open'] .drawer-hero {
+  visibility: hidden;
+}
+
+.handle-dot {
+  animation: handle-ripple var(--duration-develop) var(--ease-in-out-soft) 3 both;
+  animation-delay: calc(var(--from-middle) * 90ms + 600ms);
+}
+
+@keyframes handle-ripple {
+  40% {
+    transform: scale(1.7);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .handle-dot {
+    animation: none;
+  }
+}
