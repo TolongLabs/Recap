@@ -75,7 +75,7 @@ it('names agent and poster radios', () => {
   expect(html).toContain('aria-label="Agents" role="radiogroup"')
   expect(html).toContain('role="radio" aria-checked="true"')
   expect(html).toContain('aria-label="Codex"')
-  expect(html).toContain('src="/agents/codex.svg"')
+  expect(html).toContain('url(/agents/codex.svg)')
   const poster = render(
     <PosterChoice
       poster="one-last-run"

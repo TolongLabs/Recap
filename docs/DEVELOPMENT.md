@@ -1,11 +1,12 @@
 # Development
 
-| Command           | Does                                                 |
-| ----------------- | ---------------------------------------------------- |
-| `bun run dev`     | Runs the site and the Worker together through Vite   |
-| `bun run posters` | Draws the templates to `packages/posters/dist`       |
-| `bun run verify`  | Lint, format, house style, types, tests, floor guard |
-| `bun run build`   | Builds the site and the Worker into `frontend/dist`  |
+| Command            | Does                                                                                   |
+| ------------------ | -------------------------------------------------------------------------------------- |
+| `bun run dev`      | Runs the site and the Worker together through Vite                                     |
+| `bun run posters`  | Draws the templates to `packages/posters/dist`                                         |
+| `bun run previews` | Redraws the sample images the site shows. Needed when a template or the sample changes |
+| `bun run verify`   | Lint, format, house style, types, tests, floor guard                                   |
+| `bun run build`    | Builds the site and the Worker into `frontend/dist`                                    |
 
 ## Deploy
 

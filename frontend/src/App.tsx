@@ -41,7 +41,7 @@ export function App() {
   }, [])
   useStepHistory(state.step, send)
   const awake = useAwake(state.drawer === 'open')
-  const { open, close } = useDrawer(root, state.drawer, change)
+  const { moving, open, close } = useDrawer(root, state.drawer, change)
   const isOpen = state.drawer === 'open'
 
   useEffect(() => {
@@ -93,13 +93,8 @@ export function App() {
 
   const { width, height, name } = POSTER[state.poster]
   return (
-    <div
-      ref={root}
-      data-drawer={state.drawer}
-      className="drawer-root"
-      style={{ ['--drawer' as string]: isOpen ? 1 : 0 }}
-    >
-      <Hero hidden={isOpen} onOpen={open} />
+    <div ref={root} data-drawer={state.drawer} className="drawer-root">
+      <Hero hidden={isOpen} moving={moving} onOpen={open} />
       <main inert={!isOpen} className="drawer-under dashboard" data-asleep={!awake || undefined}>
         <Panel
           state={state}

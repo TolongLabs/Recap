@@ -25,6 +25,7 @@
   --action-hover: #1c4343;
   --accent-mark: #e24b12;
   --focus-ring: #e24b12;
+  --agent-mark: #000000;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -43,6 +44,7 @@
     --action-hover: #f3f3ed;
     --accent-mark: #ff854a;
     --focus-ring: #ff854a;
+    --agent-mark: #ffffff;
   }
 }
 

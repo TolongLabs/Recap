@@ -42,7 +42,7 @@ The hero covers the whole window at any size or ratio, with `svh` units. The das
 | Under 1024 px, or taller than wide | Stage on top at 39% of the height, panel below, main button fixed at the bottom |
 | Under 720 px tall                  | The panel body may scroll. The header and main button stay in place             |
 
-The logo lockup is the only thing in the top left. The top right stays empty.
+The logo lockup is the only thing in the top left, in the same place on the hero and the dashboard: mark, Re:26, ×, the round TolongLabs picture, TolongLabs. The top right stays empty.
 
 Check these sizes: 320 x 568, 390 x 844, 768 x 1024, 1024 x 1366, 1280 x 600, 1440 x 900, 1920 x 1080, 2560 x 1080.
 
@@ -50,26 +50,27 @@ Check these sizes: 320 x 568, 390 x 844, 768 x 1024, 1024 x 1366, 1280 x 600, 14
 
 Motion answers a touch or shows a change. Nothing loops at rest except the hero.
 
-| Part          | When                  | What moves                                                                                                                                               | Timing                        |
-| ------------- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| Hero field    | Always, and cursor    | A swell rolls through the dots. On its crest they grow until they join and the painting shows, then fade back into dots. The cursor raises a small crest | 9 s a pass, about 1 s to heal |
-| Drawer        | Scroll or main button | Hero lifts off the dashboard on a 6 degree hinge, corners round, shadow below                                                                            | Follows scroll, snaps at 35%  |
-| Drawer handle | First 3 seconds       | The ramp ripples out from the persimmon dot, three times                                                                                                 | 3 x 900 ms                    |
-| Panel step    | Step change           | Old content leaves 16 px left, new content arrives line by line                                                                                          | 260 ms, 45 ms apart           |
-| Step dots     | Step change           | The next leg fills dot by dot, then the circle swells                                                                                                    | 45 ms apart                   |
-| Button        | Hover, press, busy    | Fill warms, scales to 0.97, icon becomes the ramp                                                                                                        | 180, 120, 900 ms              |
-| Source tab    | Select                | The white pill slides, stretching slightly toward the new tab                                                                                            | control spring                |
-| Poster choice | Hover, select         | The CRT flickers on, or the campus windows light in order                                                                                                | 420 ms                        |
-| Agent tile    | Hover, select         | Mark lifts 3 px. The prompt re-types only the words that change                                                                                          | 180, 420 ms                   |
-| Code box      | Copy                  | Icon draws a tick, a line of light sweeps once                                                                                                           | 260, 900 ms                   |
-| Drop zone     | Drag, drop, read      | Dotted border marches, file lands with one bounce, dots count up                                                                                         | control spring                |
-| Field         | Focus, new value      | Ring grows from the caret, digits roll                                                                                                                   | 180, 420 ms                   |
-| Month dots    | Enter                 | Pop in from January to December                                                                                                                          | 45 ms apart                   |
-| Template swap | Select                | Poster breaks into dots, then develops as the new one from the clicked side                                                                              | 900 ms                        |
-| Finish card   | Finish Poster         | Poster leaves the stage, turns once, settles. Follows the cursor to 14 degrees, keeps spin when flicked                                                  | card spring                   |
-| Confetti      | 320 ms after finish   | Dots and paper burst from behind the card, then fall with drag                                                                                           | 4.2 s, then stops             |
-| Close         | Close or Escape       | Card flies back to its place on the stage, blur clears                                                                                                   | 420 ms                        |
-| Notice        | Saved or failed       | Rises 12 px, waits 4 s, leaves the same way                                                                                                              | 260 ms                        |
+| Part          | When                  | What moves                                                                                                                                                            | Timing                                       |
+| ------------- | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| Hero field    | Always                | A swell rolls through the dots. On its crest they grow until they join and the painting shows, then fade back into dots. It ignores the cursor and pauses when hidden | 9 s a pass                                   |
+| Drawer        | Scroll or main button | Hero lifts off the dashboard on a 6 degree hinge, shadow below. Scrolling up, swiping down or Page Up brings it back                                                  | Follows scroll, snaps at 35% down and 12% up |
+| Hero arrow    | Scroll                | An arrow in a circle points the way the page is moving. It dips three times after load                                                                                | 420 ms                                       |
+| Panel step    | Step change           | Old content leaves 16 px left, new content arrives line by line                                                                                                       | 260 ms, 45 ms apart                          |
+| Step dots     | Step change           | The next leg fills dot by dot, then the circle swells                                                                                                                 | 45 ms apart                                  |
+| Button        | Hover, press, busy    | Fill warms, scales to 0.97, icon becomes the ramp                                                                                                                     | 180, 120, 900 ms                             |
+| Source tab    | Select                | The white pill slides, stretching slightly toward the new tab                                                                                                         | control spring                               |
+| Poster choice | Hover, select         | The CRT flickers on, or the campus windows light in order                                                                                                             | 420 ms                                       |
+| Agent tile    | Hover, select         | Mark lifts 3 px. The prompt re-types only the words that change                                                                                                       | 180, 420 ms                                  |
+| Code box      | Copy                  | Icon draws a tick, a line of light sweeps once                                                                                                                        | 260, 900 ms                                  |
+| Drop zone     | Drag, drop, read      | Dotted border marches, file lands with one bounce, dots count up                                                                                                      | control spring                               |
+| Field         | Focus, new value      | Ring grows from the caret, digits roll                                                                                                                                | 180, 420 ms                                  |
+| Month dots    | Enter                 | Pop in from January to December                                                                                                                                       | 45 ms apart                                  |
+| Template swap | Select                | The new poster slides in from the clicked side while the old one fades                                                                                                | 420 ms                                       |
+| Poster swap   | Other poster chosen   | The old poster turns away to one side, the other lands from the opposite side, then its templates arrive one by one                                                   | 380 and 640 ms, 45 ms apart                  |
+| Finish card   | Finish Poster         | Poster leaves the stage, turns once, settles. Follows the cursor to 14 degrees, keeps spin when flicked                                                               | card spring                                  |
+| Confetti      | 320 ms after finish   | Dots and paper burst from behind the card, then fall with drag                                                                                                        | 4.2 s, then stops                            |
+| Close         | Close or Escape       | Card flies back to its place on the stage, blur clears                                                                                                                | 420 ms                                       |
+| Notice        | Saved or failed       | Rises 12 px, waits 4 s, leaves the same way                                                                                                                           | 260 ms                                       |
 
 Card spring: stiffness 170, damping 18, mass 1. Control spring: stiffness 420, damping 32, mass 1.
 
@@ -78,3 +79,7 @@ With reduced motion on, every item jumps to its end state, the poster swap is a 
 ## Sample data
 
 Every picture on the site uses the invented person in `packages/core/src/sample.ts`, "Yourname", until the user adds their own numbers.
+
+Animate only `transform` and `opacity`. Posters on the stage are images, not live drawings, because a moving drawing is redrawn on every frame.
+
+Agent marks are one colour: black by day, white by night.

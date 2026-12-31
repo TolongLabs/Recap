@@ -37,7 +37,12 @@ export function CodeBox({ kind, title, text, onCopied }: Props) {
       data-kind={kind}
     >
       <CopyHeader key={text} id={id} kind={kind} title={title} text={text} onCopied={onCopied} />
-      <pre className="whitespace-pre-wrap wrap-anywhere font-mono leading-[1.6]">
+      <pre
+        tabIndex={0}
+        aria-labelledby={id}
+        role="region"
+        className="whitespace-pre-wrap wrap-anywhere font-mono leading-[1.6]"
+      >
         <code>{kind === 'prompt' ? <Prompt text={text} /> : text}</code>
       </pre>
     </section>
