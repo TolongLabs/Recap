@@ -40,9 +40,15 @@ export function UsernameSource({ phone, message, onError, onReady }: Props) {
           setLogin(v)
         }}
       />
-      <p className="ui-small text-secondary">
-        Shows public work only. To add private work,{' '}
-        {phone ? 'open this site on your computer.' : 'ask your agent or run the command.'}
+      <p className="ui-small text-secondary" role="status">
+        {busy ? (
+          'Reading your year from GitHub. This takes a few seconds, or about 20 for a very busy year.'
+        ) : (
+          <>
+            Shows public work only. To add private work,{' '}
+            {phone ? 'open this site on your computer.' : 'ask your agent or run the command.'}
+          </>
+        )}
       </p>
       <footer>
         <Button type="submit" busy={busy} disabled={!login.trim()}>

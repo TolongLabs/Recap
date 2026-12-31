@@ -232,14 +232,52 @@ it('keeps missing merge time and actor unknown across pages', async () => {
   expect(github).toMatchObject({ medianMergeMinutes: null, selfMerged: null, shape: null })
 })
 
-it('stops at call 40 even with more outcome pages', async () => {
+it('stops at call 48 even with more outcome pages', async () => {
   let calls = 0
   const { github } = await readGithub({
     ...input,
-    query: async () => (++calls === 1 ? overview([group('a', 1)], 4000) : page(Array(100).fill(pull), String(calls)))
+    query: async (document) => {
+      calls++
+      if (document.includes('query Overview')) return overview([group('a', 1)], 4000)
+      if (document.includes('query Details')) return { data: { nodes: [detail('a', 1)] } }
+      return page(Array(100).fill(pull), String(calls))
+    }
   })
-  expect(calls).toBe(40)
+  expect(calls).toBe(48)
   expect(github).toMatchObject({ partial: true, shape: null, medianMergeMinutes: null, selfMerged: null })
+})
+
+it('reads a busy year side by side, and each day once', async () => {
+  const days = Array.from({ length: 365 }, (_, i) => new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10))
+  const busy = overview([], 730)
+  busy.data.user.contributionsCollection.contributionCalendar.weeks = [
+    { contributionDays: days.map((date) => ({ date, contributionCount: 2 })) }
+  ]
+  let open = 0
+  let most = 0
+  const { github } = await readGithub({
+    ...input,
+    query: async (document, { from, to, after }) => {
+      if (document.includes('query Overview')) return busy
+      most = Math.max(most, ++open)
+      await new Promise((resolve) => setTimeout(resolve, 2))
+      open--
+      const events = days
+        .filter((date) => date >= String(from).slice(0, 10) && date <= String(to).slice(0, 10))
+        .flatMap((date) => [date, date])
+      const skip = Number(after ?? 0)
+      const result = page(
+        events.slice(skip, skip + 100).map(() => pull),
+        skip + 100 < events.length ? String(skip + 100) : null
+      )
+      result.data.user.contributionsCollection.events.nodes.forEach((node, i) => {
+        node.occurredAt = `${events[skip + i]}T09:00:00Z`
+      })
+      return result
+    }
+  })
+  expect(most).toBe(5)
+  expect(github).toMatchObject({ total: 730, pullRequests: 730, selfMerged: 1, partial: false })
 })
 
 it('discards transport and GraphQL error details', async () => {

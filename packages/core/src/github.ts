@@ -237,6 +237,27 @@ function median(values: number[]) {
   return low === undefined || high === undefined ? null : (low + high) / 2
 }
 
+/** Cloudflare allows 50 requests for one visit. */
+const CALLS = 48
+/** Chains of pages read at the same time for each kind of event. */
+const CHAINS = 6
+
+/** Splits the year into ranges of whole days that hold about the same activity. */
+function split(daily: number[], parts: number): [first: number, last: number][] {
+  const total = daily.reduce((sum, n) => sum + n, 0)
+  const ranges: [number, number][] = []
+  let first = 0
+  let seen = 0
+  daily.forEach((n, i) => {
+    seen += n
+    if (i === daily.length - 1 || (ranges.length < parts - 1 && seen >= (total * (ranges.length + 1)) / parts)) {
+      ranges.push([first, i])
+      first = i + 1
+    }
+  })
+  return ranges
+}
+
 class MissingUser extends Error {}
 
 export async function readGithub(options: Options): Promise<{ person: Recap['person']; github: Github }> {
@@ -255,8 +276,8 @@ async function collect({ login, year, tz, query, includePrivate = false }: Optio
   let calls = 0
   let partial = false
   async function request(document: string, variables: Record<string, unknown>) {
-    if (++calls >= 40) partial = true
-    if (calls > 40) throw new Error()
+    if (++calls >= CALLS) partial = true
+    if (calls > CALLS) throw new Error()
     const { data, errors } = envelope.parse(await query(document, variables))
     if (
       errors?.length &&
@@ -320,51 +341,82 @@ async function collect({ login, year, tz, query, includePrivate = false }: Optio
   let knownMerger = true
   const minutes: number[] = []
   async function outcomesFor(kind: keyof typeof outcomes, expected: number) {
-    let after: string | null = null
-    let finished = expected === 0
     let privateEvents = 0
     let seen = 0,
       accepted = 0
-    while (expected && calls < 40) {
-      const data: unknown = await request(outcomeQuery(kind), { ...range, after })
-      const { nodes, pageInfo } = eventPage.parse(data).user.contributionsCollection.events
-      seen += nodes.length
-      for (const { item, occurredAt } of nodes) {
-        const i = index(occurredAt)
-        if (i < 0 || i >= daily.length) continue
-        if (item.repository.isPrivate && !includePrivate) {
-          hidden = true
-          continue
+    async function chain([first, last]: [number, number]) {
+      const from = new Date(start + first * day).toISOString()
+      const to = new Date(start + (last + 1) * day - 1000).toISOString()
+      let after: string | null = null
+      // No await between this check and the count in request(), so parallel chains share one limit.
+      while (calls < CALLS) {
+        const data: unknown = await request(outcomeQuery(kind), { login, from, to, after })
+        const { nodes, pageInfo } = eventPage.parse(data).user.contributionsCollection.events
+        seen += nodes.length
+        for (const { item, occurredAt } of nodes) {
+          const i = index(occurredAt)
+          if (i < 0 || i >= daily.length) continue
+          if (item.repository.isPrivate && !includePrivate) {
+            hidden = true
+            continue
+          }
+          if (item.repository.isPrivate) privateEvents++
+          visible[i] = (visible[i] ?? 0) + 1
+          accepted++
+          if (kind === 'issues') {
+            if (item.closed === undefined) throw new Error()
+            if (item.closed) closed++
+          } else {
+            if (item.merged === undefined) throw new Error()
+            if (!item.merged) continue
+            merged++
+            if (!item.mergedBy) knownMerger = false
+            else if (item.mergedBy.login.toLowerCase() === login.toLowerCase()) self++
+            if (item.mergedAt && Date.parse(item.mergedAt) >= Date.parse(occurredAt))
+              minutes.push((Date.parse(item.mergedAt) - Date.parse(occurredAt)) / 60000)
+          }
         }
-        if (item.repository.isPrivate) privateEvents++
-        visible[i] = (visible[i] ?? 0) + 1
-        accepted++
-        if (kind === 'issues') {
-          if (item.closed === undefined) throw new Error()
-          if (item.closed) closed++
-        } else {
-          if (item.merged === undefined) throw new Error()
-          if (!item.merged) continue
-          merged++
-          if (!item.mergedBy) knownMerger = false
-          else if (item.mergedBy.login.toLowerCase() === login.toLowerCase()) self++
-          if (item.mergedAt && Date.parse(item.mergedAt) >= Date.parse(occurredAt))
-            minutes.push((Date.parse(item.mergedAt) - Date.parse(occurredAt)) / 60000)
+        if (!pageInfo.hasNextPage) {
+          return true
         }
+        if (!pageInfo.endCursor || pageInfo.endCursor === after) throw new Error()
+        after = pageInfo.endCursor
       }
-      if (!pageInfo.hasNextPage) {
-        finished = true
-        break
-      }
-      if (!pageInfo.endCursor || pageInfo.endCursor === after) throw new Error()
-      after = pageInfo.endCursor
+      return false
     }
+    const parts = Math.min(CHAINS, Math.ceil(expected / 150))
+    const finished = expected === 0 || (await Promise.all(split(daily, parts).map(chain))).every(Boolean)
     const complete = finished && seen === expected
     if (!complete) partial = true
     return { accepted, privateEvents, complete }
   }
-  const pulls = await outcomesFor('pulls', c.totalPullRequestContributions)
-  const issues = await outcomesFor('issues', c.totalIssueContributions)
+  // Bound the whole response: about 1,000 commits, however they spread over the repositories.
+  const plan: { slice: typeof top; first: number }[] = []
+  for (let offset = 0, planned = 0; offset < top.length && planned < 1000;) {
+    const remaining = 1000 - planned
+    const first = Math.min(100, remaining)
+    const slice = top.slice(offset, offset + Math.min(5, Math.floor(remaining / first)))
+    offset += slice.length
+    planned += slice.reduce((sum, repo) => sum + Math.min(first, repo.weight), 0)
+    plan.push({ slice, first })
+  }
+  const [pulls, issues, pages] = await Promise.all([
+    outcomesFor('pulls', c.totalPullRequestContributions),
+    outcomesFor('issues', c.totalIssueContributions),
+    Promise.all(
+      plan.map(async ({ slice, first }) =>
+        batch.parse(
+          await request(details, {
+            ids: slice.map((r) => r.id),
+            author: user.id,
+            since: range.from,
+            until: range.to,
+            first
+          })
+        )
+      )
+    )
+  ])
 
   // Restricted calendar entries have no public daily breakdown. Rebuild from visible events.
   const filtered = hidden && !includePrivate
@@ -378,21 +430,8 @@ async function collect({ login, year, tz, query, includePrivate = false }: Optio
     languageWeight = 0
   const weights = new Map<string, number>()
   const tools = new Map<string, Github['tools'][number]>()
-  for (let offset = 0; offset < top.length && calls < 40 && sampled < 1000;) {
-    // Bound the whole response even when every repository returns a full page.
-    const remaining = 1000 - sampled
-    const first = Math.min(100, remaining)
-    const slice = top.slice(offset, offset + Math.min(5, Math.floor(remaining / first)))
-    offset += slice.length
-    const { nodes } = batch.parse(
-      await request(details, {
-        ids: slice.map((r) => r.id),
-        author: user.id,
-        since: range.from,
-        until: range.to,
-        first
-      })
-    )
+  for (const [i, { slice, first }] of plan.entries()) {
+    const { nodes } = pages[i]!
     for (const repo of slice) {
       const node = nodes.find((n) => n?.id === repo.id)
       if (!node || node.isPrivate !== repo.isPrivate) {
@@ -401,7 +440,7 @@ async function collect({ login, year, tz, query, includePrivate = false }: Optio
       }
       const history = node.defaultBranchRef?.target?.history?.nodes ?? []
       if (history.length >= first || history.length < repo.weight) partial = true
-      for (const commit of history.slice(0, first)) {
+      for (const commit of history.slice(0, Math.min(first, 1000 - sampled))) {
         const i = index(commit.committedDate)
         if (i < 0 || i >= daily.length) continue
         sampled++
