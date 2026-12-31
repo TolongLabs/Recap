@@ -87,9 +87,10 @@
   display: none;
 }
 .panel-middle .ui-code[data-kind='prompt'] pre {
-  mask-image: linear-gradient(var(--code-bg) 75%, transparent);
   max-height: calc(100% - 28px);
-  overflow: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--code-control) transparent;
 }
 .panel-summary {
   display: grid;
@@ -243,17 +244,6 @@
   }
   .panel-middle .ui-code[data-kind='prompt'] pre {
     max-height: none;
-    mask: none;
-  }
-  /* A soft edge above the main button, so a cut line reads as more to come. */
-  .recap-panel::after {
-    content: '';
-    position: absolute;
-    inset-inline: 0;
-    bottom: calc(84px + var(--bottom) + var(--extra));
-    height: 28px;
-    pointer-events: none;
-    background: linear-gradient(transparent, var(--bg-page));
   }
 }
 @media (prefers-reduced-motion: no-preference) {

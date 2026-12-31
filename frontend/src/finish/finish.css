@@ -9,8 +9,7 @@
   padding: 0;
   overflow: hidden;
   border: 0;
-  background: rgb(8 38 43 / 0.62);
-  backdrop-filter: blur(10px);
+  background: none;
   color: var(--text-on-stage);
   /* Always the night palette, so both buttons read on the dark backdrop. */
   --action-fill: #d8ffdc;
@@ -20,6 +19,15 @@
   --bg-well: #12302f;
   --border-strong: #889d9c;
   --focus-ring: #ff854a;
+}
+
+/* The blur keeps one strength and only its layer fades. Animating the blur itself is slow. */
+.finish-dialog::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgb(8 38 43 / 0.62);
+  backdrop-filter: blur(10px);
   animation: finish-in var(--duration-panel) var(--ease-out-soft);
 }
 
@@ -27,12 +35,9 @@
   background: none;
 }
 
-.finish-dialog[data-leaving] {
-  background: transparent;
-  backdrop-filter: blur(0);
-  transition:
-    background var(--duration-panel) var(--ease-out-soft),
-    backdrop-filter var(--duration-panel) var(--ease-out-soft);
+.finish-dialog[data-leaving]::before {
+  opacity: 0;
+  transition: opacity var(--duration-panel) var(--ease-out-soft);
 }
 
 .finish-air {
@@ -74,8 +79,7 @@
 
 @keyframes finish-in {
   from {
-    background: transparent;
-    backdrop-filter: blur(0);
+    opacity: 0;
   }
 }
 
@@ -87,7 +91,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .finish-dialog,
+  .finish-dialog::before,
   .finish-actions {
     animation: none;
   }

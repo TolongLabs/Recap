@@ -15,8 +15,8 @@
   min-height: 0;
 }
 
-/* Fully covered by the hero, so it is not painted until the hero lifts. */
-.drawer-root[data-drawer='closed']:not([data-lifted]) .dashboard {
+/* Not painted while the hero loads. After that it is ready under the hero, so the first scroll is smooth. */
+.dashboard[data-asleep] {
   visibility: hidden;
 }
 

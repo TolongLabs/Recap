@@ -10,7 +10,7 @@ export function AgentTile({ name, mark, selected, onSelect }: Props) {
       aria-label={name}
       className="ui-control ui-choice ui-agent grid size-14 place-items-center rounded-control bg-well"
     >
-      <img alt="" src={src} width="24" height="24" />
+      <span aria-hidden="true" className="ui-agent-mark size-6" style={{ maskImage: `url(${src})` }} />
     </button>
   )
 }

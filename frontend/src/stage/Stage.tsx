@@ -1,8 +1,8 @@
 import { TEMPLATES, type Recap } from '@recap/core'
 import { useEffect, useRef, useState, type RefObject } from 'react'
-import type { Action, State } from '../state'
+import { initialState, type Action, type State } from '../state'
 import { Notice } from '../ui/Notice'
-import { drawPoster } from './drawPoster'
+import { drawArt, type Art } from './drawPoster'
 import { PosterArt } from './PosterArt'
 import { Thumbs } from './Thumbs'
 import './stage.css'
@@ -22,21 +22,26 @@ function idle(draw: () => void) {
   return () => window.clearTimeout(handle)
 }
 
-// The large image and row share URLs. A selection change promotes a queued draw.
+/** Every sample poster is a ready-made image. Only someone's own numbers need drawing. */
+const SAMPLES = new Map<string, Art>(
+  TEMPLATES.map(({ id }) => [id, { large: `/previews/${id}.webp`, small: `/previews/${id}-small.webp` }])
+)
+
+// The large image and the row come from one drawing. A selection change promotes a queued draw.
 function useArt({ poster, recap }: State, selected: string | undefined, send: Props['send']) {
-  const cache = useRef(new Map<string, string>())
-  const [images, setImages] = useState<{ poster: State['poster']; recap: Recap; urls: Map<string, string> }>()
+  const cache = useRef(new Map<string, Art>())
+  const [images, setImages] = useState<{ poster: State['poster']; recap: Recap; urls: Map<string, Art> }>()
 
   useEffect(() => {
     const urls = cache.current
     return () => {
-      urls.forEach((url) => URL.revokeObjectURL(url))
+      for (const art of urls.values()) for (const url of [art.large, art.small]) URL.revokeObjectURL(url)
       urls.clear()
     }
   }, [poster, recap])
 
   useEffect(() => {
-    if (!selected) return
+    if (!selected || recap.sample) return
     const urls = cache.current
     const queue = TEMPLATES.filter((t) => t.poster === poster && t.ready(recap) && t.id !== selected && !urls.has(t.id))
     let cancelled = false
@@ -49,10 +54,12 @@ function useArt({ poster, recap }: State, selected: string | undefined, send: Pr
 
     async function draw(id: string) {
       try {
-        const svg = await drawPoster(id, recap)
-        if (cancelled) return
-        const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }))
-        urls.set(id, url)
+        const art = await drawArt(id, recap)
+        if (cancelled) {
+          for (const url of [art.large, art.small]) URL.revokeObjectURL(url)
+          return
+        }
+        urls.set(id, art)
         setImages({ poster, recap, urls: new Map(urls) })
       } catch (error) {
         if (cancelled) return
@@ -70,8 +77,12 @@ function useArt({ poster, recap }: State, selected: string | undefined, send: Pr
     }
   }, [poster, recap, selected, send])
 
+  if (recap.sample) return SAMPLES
   return images?.poster === poster && images.recap === recap ? images.urls : undefined
 }
+
+type Shown = { poster: State['poster']; url?: string; gone?: { poster: State['poster']; url: string } }
+const shapeOf = (poster: State['poster']) => (poster === 'one-last-run' ? 'portrait' : 'landscape')
 
 export function Stage({ state, send, posterRef }: Props) {
   const { poster, recap } = state
@@ -79,7 +90,24 @@ export function Stage({ state, send, posterRef }: Props) {
   const chosen = state.template[poster]
   const selected = templates.find((t) => t.id === chosen && t.ready(recap)) ?? templates.find((t) => t.ready(recap))
   const urls = useArt(state, selected?.id, send)
-  const shape = poster === 'one-last-run' ? 'portrait' : 'landscape'
+  const shape = shapeOf(poster)
+  const url = selected && urls?.get(selected.id)?.large
+
+  // The poster that was here slides out while the other one slides in.
+  const [shown, setShown] = useState<Shown>({ poster, url })
+  if (shown.poster !== poster)
+    setShown({ poster, url, gone: shown.url ? { poster: shown.poster, url: shown.url } : undefined })
+  else if (url && shown.url !== url) setShown({ ...shown, url })
+  const way = poster === 'still-building' ? 'next' : 'back'
+
+  // Both posters are ready before anyone switches.
+  useEffect(
+    () =>
+      idle(() => {
+        for (const id of Object.values(initialState.template)) new Image().src = SAMPLES.get(id)!.large
+      }),
+    []
+  )
 
   const [notice, setNotice] = useState('')
   const fallback = selected && selected.id !== chosen
@@ -99,12 +127,25 @@ export function Stage({ state, send, posterRef }: Props) {
     <section className="poster-stage rounded-stage" data-shape={shape} aria-label="Poster preview">
       <div className="stage-layout">
         <div className="stage-space">
-          <div ref={posterRef} className="stage-poster">
+          {shown.gone && (
+            <div
+              key={`${shown.gone.poster}-gone`}
+              className="stage-poster stage-gone"
+              data-shape={shapeOf(shown.gone.poster)}
+              data-way={way}
+              aria-hidden="true"
+              onAnimationEnd={() => setShown(({ poster, url }) => ({ poster, url }))}
+            >
+              <div className="stage-art">
+                <img src={shown.gone.url} alt="" />
+              </div>
+            </div>
+          )}
+          <div key={poster} ref={posterRef} className="stage-poster" data-shape={shape} data-way={shown.gone && way}>
             {selected ? (
-              urls && (
+              url && (
                 <PosterArt
-                  key={poster}
-                  url={urls.get(selected.id)}
+                  url={url}
                   alt={`${recap.person.name}, ${recap.period.label}: ${selected.name} ${shape === 'portrait' ? 'coding agent' : 'GitHub'} recap`}
                   side={templates.indexOf(selected) < 2 ? 'left' : templates.indexOf(selected) > 2 ? 'right' : 'bottom'}
                 />
@@ -119,7 +160,7 @@ export function Stage({ state, send, posterRef }: Props) {
             <Notice kind="info">Your previous template is locked. Switched to {notice}.</Notice>
           </div>
         )}
-        <Thumbs state={state} selected={selected?.id} urls={urls} send={send} />
+        <Thumbs key={poster} state={state} selected={selected?.id} urls={urls} send={send} />
       </div>
     </section>
   )

@@ -239,7 +239,7 @@ export default function CardScene(props: SceneProps) {
     [onReady]
   )
   return (
-    <Canvas flat dpr={[1, 2]} gl={{ alpha: true, antialias: true }} style={{ position: 'absolute', inset: 0 }}>
+    <Canvas flat dpr={[1, 1.5]} gl={{ alpha: true, antialias: true }} style={{ position: 'absolute', inset: 0 }}>
       <PixelCamera />
       <Confetti count={innerWidth < 640 ? 130 : 300} ready={ready} />
       <Card {...props} onReady={start} />

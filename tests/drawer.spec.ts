@@ -30,6 +30,45 @@ for (const key of ['Enter', 'Space', 'PageDown']) {
   })
 }
 
+const heroIsBack = async (page: Page) => {
+  await expect(make(page)).toBeInViewport()
+  await expect(page.locator('main')).toHaveAttribute('inert')
+  await expect(page.getByLabel('Welcome')).not.toHaveAttribute('inert')
+}
+
+test('scrolling up from the dashboard brings the hero back, and it opens again', async ({ page }) => {
+  await page.goto('/')
+  await make(page).click()
+  await opened(page)
+  const root = page.locator('.drawer-root')
+  await page.mouse.move(700, 300)
+  await page.mouse.wheel(0, -400)
+  await expect(root).toHaveAttribute('data-heading', 'up')
+  await heroIsBack(page)
+  await page.mouse.wheel(0, page.viewportSize()!.height / 2)
+  await expect(root).toHaveAttribute('data-heading', 'down')
+  await opened(page)
+})
+
+test('a small scroll up lets the dashboard settle back', async ({ page }) => {
+  await page.goto('/#make')
+  await expect(page.locator('main')).not.toHaveAttribute('inert')
+  await page.mouse.move(700, 300)
+  await page.mouse.wheel(0, -40)
+  const root = page.locator('.drawer-root')
+  await expect(root).toHaveAttribute('data-moving')
+  await expect(root).not.toHaveAttribute('data-moving')
+  await expect(page.locator('main')).not.toHaveAttribute('inert')
+})
+
+test('Page Up returns to the hero', async ({ page }) => {
+  await page.goto('/')
+  await make(page).click()
+  await opened(page)
+  await page.keyboard.press('PageUp')
+  await heroIsBack(page)
+})
+
 test('a short scroll snaps shut and a half scroll snaps open', async ({ page }) => {
   await page.goto('/')
   await expect(make(page)).toBeVisible()
@@ -56,5 +95,14 @@ test.describe('touch @chromium', () => {
     }
     await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
     await expect(heading(page, 'Still Building')).toBeFocused()
+
+    for (const y of [240, 340, 440, 540, 640]) {
+      await session.send('Input.dispatchTouchEvent', {
+        type: y === 240 ? 'touchStart' : 'touchMove',
+        touchPoints: [{ x: 195, y }]
+      })
+    }
+    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await heroIsBack(page)
   })
 })

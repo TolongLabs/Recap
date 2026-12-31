@@ -40,7 +40,7 @@
   text-align: center;
 }
 
-[data-shape='landscape'] .stage-poster {
+[data-shape='landscape'].stage-poster {
   width: min(100cqw, 100cqh * 16 / 9);
   aspect-ratio: 16 / 9;
 }
@@ -103,68 +103,122 @@
   height: 100%;
 }
 
-@property --stage-dot {
-  syntax: '<percentage>';
-  inherits: false;
-  initial-value: 0%;
-}
-
-.stage-in,
-.stage-out {
-  mask: radial-gradient(circle, currentColor var(--stage-dot), transparent calc(var(--stage-dot) + 2%)) center /
-    calc(3 * var(--spacing)) calc(3 * var(--spacing));
-  animation: stage-break var(--duration-develop) both;
-}
-
+/* Only opacity and transform move here, which the graphics card does without redrawing the poster. */
 .stage-in {
-  --stage-direction: to right;
-  mask-image:
-    radial-gradient(circle, currentColor var(--stage-dot), transparent calc(var(--stage-dot) + 2%)),
-    linear-gradient(var(--stage-direction), currentColor 40%, transparent 60%);
-  mask-size:
-    calc(3 * var(--spacing)) calc(3 * var(--spacing)),
-    300% 100%;
-  mask-composite: intersect;
-  animation-name: stage-develop;
+  animation: stage-in var(--duration-panel) var(--ease-out-soft) both;
 }
 
-[data-side='right'] .stage-in {
-  --stage-direction: to left;
-  --stage-start: 0% center;
-  --stage-end: 100% center;
+.stage-out {
+  animation: stage-out var(--duration-panel) var(--ease-out-soft) both;
 }
 
-@keyframes stage-break {
-  0% {
-    --stage-dot: 100%;
+.stage-art {
+  --from-x: -5%;
+  --from-y: 0%;
+}
+
+.stage-art[data-side='right'] {
+  --from-x: 5%;
+}
+
+.stage-art[data-side='bottom'] {
+  --from-x: 0%;
+  --from-y: 4%;
+}
+
+@keyframes stage-in {
+  from {
+    opacity: 0;
+    transform: translate(var(--from-x), var(--from-y)) scale(0.985);
   }
-  45%,
-  100% {
-    --stage-dot: 0%;
+}
+
+@keyframes stage-out {
+  60%,
+  to {
     opacity: 0;
   }
+  to {
+    transform: scale(0.97);
+  }
 }
 
-@keyframes stage-develop {
-  0%,
-  30% {
-    --stage-dot: 0%;
-    mask-position: center, var(--stage-start, 100% center);
+/* One poster leaves the desk as the other lands on it. */
+.stage-space > .stage-poster {
+  grid-area: 1 / 1;
+}
+
+.stage-poster[data-way] {
+  --way: 1;
+  animation: stage-land 640ms var(--ease-out-soft) 90ms both;
+}
+
+.stage-poster[data-way='back'] {
+  --way: -1;
+}
+
+.stage-gone.stage-gone {
+  pointer-events: none;
+  animation: stage-leave 380ms cubic-bezier(0.5, 0, 0.75, 0) both;
+}
+
+@keyframes stage-land {
+  from {
+    opacity: 0;
+    transform: perspective(1400px) translate3d(calc(var(--way) * 46%), 0, 0) rotateY(calc(var(--way) * -24deg))
+      scale(0.9);
   }
-  100% {
-    --stage-dot: 100%;
-    mask-position: center, var(--stage-end, 0% center);
+  45% {
+    opacity: 1;
+  }
+}
+
+@keyframes stage-leave {
+  to {
+    opacity: 0;
+    transform: perspective(1400px) translate3d(calc(var(--way) * -46%), 0, 0) rotateY(calc(var(--way) * 24deg))
+      scale(0.9);
+  }
+}
+
+.stage-thumbs > * {
+  animation: stage-thumb var(--duration-panel) var(--ease-out-soft) backwards;
+}
+
+.stage-thumbs > :nth-child(2) {
+  animation-delay: 45ms;
+}
+
+.stage-thumbs > :nth-child(3) {
+  animation-delay: 90ms;
+}
+
+.stage-thumbs > :nth-child(4) {
+  animation-delay: 135ms;
+}
+
+.stage-thumbs > :nth-child(5) {
+  animation-delay: 180ms;
+}
+
+@keyframes stage-thumb {
+  from {
+    opacity: 0;
+    translate: 0 14px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stage-art .stage-in,
-  .stage-art .stage-out {
-    mask: none;
+  .stage-in,
+  .stage-poster[data-way] {
     animation: stage-fade var(--duration-quick) both;
   }
-  .stage-art .stage-out {
-    animation-direction: reverse;
+  .stage-out,
+  .stage-gone.stage-gone {
+    display: none;
+  }
+  .stage-thumbs > * {
+    animation: none;
   }
 }
 
@@ -172,18 +226,6 @@
   from {
     opacity: 0;
   }
-  to {
-    opacity: 1;
-  }
-}
-
-[data-side='bottom'] .stage-in {
-  --stage-direction: to top;
-  --stage-start: center 0%;
-  --stage-end: center 100%;
-  mask-size:
-    calc(3 * var(--spacing)) calc(3 * var(--spacing)),
-    100% 300%;
 }
 
 .stage-notice {

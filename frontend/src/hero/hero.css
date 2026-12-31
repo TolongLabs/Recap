@@ -1,42 +1,85 @@
-.drawer-root {
-  --drawer: 0;
-}
-
+/* useDrawer moves these two directly, so a scroll frame never restyles the page. */
 .drawer-hero {
   transform-origin: 50% 0;
-  transform: perspective(1600px) translateY(calc(var(--drawer) * -104%)) rotateX(calc(var(--drawer) * 6deg));
-  border-radius: 0 0 calc(min(var(--drawer) * 6, 1) * var(--radius-stage))
-    calc(min(var(--drawer) * 6, 1) * var(--radius-stage));
-  box-shadow: 0 28px 60px rgb(8 33 36 / calc(min(var(--drawer) * 8, 1) * 0.42));
   will-change: transform;
 }
 
 .drawer-under {
-  transform: scale(calc(0.97 + var(--drawer) * 0.03));
+  will-change: transform;
 }
 
-/* Open, the dashboard must not be a containing block, or fixed dialogs inside it would shift. */
-[data-drawer='open'] .drawer-under {
-  transform: none;
+[data-lifted] .drawer-hero {
+  border-radius: 0 0 var(--radius-stage) var(--radius-stage);
+  box-shadow: 0 28px 60px rgb(8 33 36 / 0.42);
 }
 
-[data-drawer='open'] .drawer-hero {
+[data-drawer='open']:not([data-moving]) .drawer-hero {
   visibility: hidden;
 }
 
-.handle-dot {
-  animation: handle-ripple var(--duration-develop) var(--ease-in-out-soft) 3 both;
-  animation-delay: calc(var(--from-middle) * 90ms + 600ms);
+/* Nothing on the page scrolls once the dashboard is open. A pull down brings the hero back instead. */
+html:has([data-drawer='open']) {
+  overscroll-behavior: none;
 }
 
-@keyframes handle-ripple {
-  40% {
-    transform: scale(1.7);
+.hero-arrow {
+  position: absolute;
+  bottom: max(1.25rem, env(safe-area-inset-bottom));
+  left: calc(50% - 1.75rem);
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  background: rgb(8 38 43 / 0.72);
+  color: var(--text-on-stage);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-quick),
+    color var(--duration-quick),
+    scale var(--duration-press);
+}
+
+.hero-arrow svg {
+  transition: rotate var(--duration-panel) var(--ease-out-soft);
+  animation: hero-arrow-dip 1.1s var(--ease-in-out-soft) 900ms 3;
+}
+
+/* The arrow points the way the page is moving. */
+[data-heading='up'] .hero-arrow svg {
+  rotate: -180deg;
+}
+
+[data-moving] .hero-arrow svg {
+  animation: none;
+}
+
+.hero-arrow:active {
+  scale: 0.94;
+}
+
+.hero-arrow:focus-visible {
+  outline: 3px solid var(--accent-mark);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hero-arrow:hover {
+    background: var(--code-text);
+    color: var(--code-bg);
+  }
+}
+
+@keyframes hero-arrow-dip {
+  50% {
+    translate: 0 5px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .handle-dot {
+  .hero-arrow svg {
     animation: none;
+    transition: none;
   }
 }

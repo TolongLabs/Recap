@@ -88,7 +88,7 @@ type State = {
 - Cell size: 5 px, 4.5 px under 640 px wide, 6.5 px over 2200 px wide.
 - Level: luminance stretched between its 1st and 99th percentile, raised to 0.85, times 3, plus 0.12, plus 0.95 of a 4 x 4 Bayer offset. The dots take the painting's own colour over `#07262b`.
 - **Wave.** Two uneven swells travel left to right, one pass in 9 s. On a crest each dot grows from its resting size to 0.76 of a cell, past its neighbours, so the painting shows whole. The fade on both sides is long, with no visible edge. The working version is `frontend/src/hero/field.ts`: keep its look.
-- The cursor raises a soft crest of its own, about 240 px in radius, which sinks after the cursor leaves.
+- The field ignores the cursor.
 - The image is anchored to the bottom, so the peaks stay in view in a short window.
 - A still frame of the field, saved as an image, paints first and is the LCP element. The canvas fades in over it. With no WebGL2 or with reduced motion, the still frame stays.
 - Stop drawing when the drawer is open or the tab is hidden. Cap the pixel ratio at 2.
@@ -97,7 +97,7 @@ type State = {
 
 - The hero moves up by its own height, turns up to 6 degrees about its top edge, and rounds its lower corners to 24 px. The dashboard under it scales from 0.97 to 1.
 - On release it opens past 35% and closes below that.
-- Once open, the track is removed and the page cannot scroll. The logo lockup closes the drawer again.
+- Once open, the track is removed and the page cannot scroll. Scrolling up, swiping down, Page Up or the logo lockup closes the drawer again.
 - Make My Poster, Enter, Space, Page Down and a swipe all open it.
 - The dashboard is `inert` until the drawer is open. The hero is `inert` after. Focus then moves to the panel title.
 
@@ -109,7 +109,7 @@ type State = {
 - Thumbnails are real renders of the current numbers. They re-render when idle after a number changes.
 - A locked thumbnail stays visible at reduced strength. Its tooltip and its screen-reader text say what opens it, such as "Needs your prompt history. Use Ask Agent or Command."
 - If the chosen template locks, select the first open one and say so in a notice.
-- Panel content that does not fit in a window under 720 px tall scrolls inside the panel, with a dotted fade at the edge.
+- Panel content that does not fit in a window under 720 px tall scrolls inside the panel.
 - On a phone, One Last Run offers Copy Link and Type My Numbers. Still Building opens first.
 
 ## Ways To Get Numbers
