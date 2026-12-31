@@ -89,6 +89,15 @@
   --stagger-item: 45ms;
 }
 
+/* Everything still scrolls by wheel, touch and keys. */
+* {
+  scrollbar-width: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}
+
 body {
   background: var(--bg-page);
 }

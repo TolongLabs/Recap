@@ -13,7 +13,8 @@
   box-shadow: 0 28px 60px rgb(8 33 36 / 0.42);
 }
 
-[data-drawer='open']:not([data-moving]) .drawer-hero {
+/* Set in the same frame as the movement. Waiting for the page's own state would blink. */
+[data-gone] .drawer-hero {
   visibility: hidden;
 }
 

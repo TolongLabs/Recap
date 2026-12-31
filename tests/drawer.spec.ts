@@ -61,6 +61,31 @@ test('a small scroll up lets the dashboard settle back', async ({ page }) => {
   await expect(page.locator('main')).not.toHaveAttribute('inert')
 })
 
+test('the hero never blinks while it comes back, and no scrollbar shows', async ({ page }) => {
+  await page.goto('/')
+  await make(page).click()
+  await opened(page)
+  await page.evaluate(() => {
+    const hero = document.querySelector('.drawer-hero')!
+    const root = document.querySelector('.drawer-root')!
+    const seen: string[] = []
+    Object.assign(window, { seen })
+    // Runs on every attribute change, so a state that lasts one frame is still caught.
+    new MutationObserver(() => {
+      const top = hero.getBoundingClientRect().bottom > 1
+      if (top) seen.push(getComputedStyle(hero).visibility)
+    }).observe(root, { attributes: true, subtree: true })
+  })
+  await page.mouse.move(700, 300)
+  await page.mouse.wheel(0, -400)
+  await heroIsBack(page)
+  const seen = await page.evaluate(() => (window as unknown as { seen: string[] }).seen)
+  expect(seen.length).toBeGreaterThan(5)
+  expect(seen).not.toContain('hidden')
+  expect(await page.evaluate(() => innerWidth - document.documentElement.clientWidth)).toBe(0)
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollbarWidth)).toBe('none')
+})
+
 test('Page Up returns to the hero', async ({ page }) => {
   await page.goto('/')
   await make(page).click()

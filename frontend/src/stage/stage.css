@@ -103,44 +103,68 @@
   height: 100%;
 }
 
-/* Only opacity and transform move here, which the graphics card does without redrawing the poster. */
-.stage-in {
-  animation: stage-in var(--duration-panel) var(--ease-out-soft) both;
+/* The old poster breaks into dots, then the new one develops from the clicked side. */
+@property --stage-dot {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
 }
 
+.stage-in,
 .stage-out {
-  animation: stage-out var(--duration-panel) var(--ease-out-soft) both;
+  mask: radial-gradient(circle, currentColor var(--stage-dot), transparent calc(var(--stage-dot) + 2%)) center /
+    calc(3 * var(--spacing)) calc(3 * var(--spacing));
+  animation: stage-break var(--duration-develop) both;
 }
 
-.stage-art {
-  --from-x: -5%;
-  --from-y: 0%;
+.stage-in {
+  --stage-direction: to right;
+  mask-image:
+    radial-gradient(circle, currentColor var(--stage-dot), transparent calc(var(--stage-dot) + 2%)),
+    linear-gradient(var(--stage-direction), currentColor 40%, transparent 60%);
+  mask-size:
+    calc(3 * var(--spacing)) calc(3 * var(--spacing)),
+    300% 100%;
+  mask-composite: intersect;
+  animation-name: stage-develop;
 }
 
-.stage-art[data-side='right'] {
-  --from-x: 5%;
+[data-side='right'] .stage-in {
+  --stage-direction: to left;
+  --stage-start: 0% center;
+  --stage-end: 100% center;
 }
 
-.stage-art[data-side='bottom'] {
-  --from-x: 0%;
-  --from-y: 4%;
-}
-
-@keyframes stage-in {
-  from {
+@keyframes stage-break {
+  0% {
+    --stage-dot: 100%;
+  }
+  45%,
+  100% {
+    --stage-dot: 0%;
     opacity: 0;
-    transform: translate(var(--from-x), var(--from-y)) scale(0.985);
   }
 }
 
-@keyframes stage-out {
-  60%,
-  to {
-    opacity: 0;
+@keyframes stage-develop {
+  0%,
+  30% {
+    --stage-dot: 0%;
+    mask-position: center, var(--stage-start, 100% center);
   }
-  to {
-    transform: scale(0.97);
+  100% {
+    --stage-dot: 100%;
+    mask-position: center, var(--stage-end, 0% center);
   }
+}
+
+[data-side='bottom'] .stage-in {
+  --stage-direction: to top;
+  --stage-start: center 0%;
+  --stage-end: center 100%;
+  mask-size:
+    calc(3 * var(--spacing)) calc(3 * var(--spacing)),
+    100% 300%;
 }
 
 /* One poster leaves the desk as the other lands on it. */
@@ -209,11 +233,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stage-in,
+  .stage-art .stage-in,
   .stage-poster[data-way] {
+    mask: none;
     animation: stage-fade var(--duration-quick) both;
   }
-  .stage-out,
+  .stage-art .stage-out,
   .stage-gone.stage-gone {
     display: none;
   }

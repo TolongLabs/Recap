@@ -65,7 +65,7 @@ Motion answers a touch or shows a change. Nothing loops at rest except the hero.
 | Drop zone     | Drag, drop, read      | Dotted border marches, file lands with one bounce, dots count up                                                                                                      | control spring                               |
 | Field         | Focus, new value      | Ring grows from the caret, digits roll                                                                                                                                | 180, 420 ms                                  |
 | Month dots    | Enter                 | Pop in from January to December                                                                                                                                       | 45 ms apart                                  |
-| Template swap | Select                | The new poster slides in from the clicked side while the old one fades                                                                                                | 420 ms                                       |
+| Template swap | Select                | Poster breaks into dots, then develops as the new one from the clicked side                                                                                           | 900 ms                                       |
 | Poster swap   | Other poster chosen   | The old poster turns away to one side, the other lands from the opposite side, then its templates arrive one by one                                                   | 380 and 640 ms, 45 ms apart                  |
 | Finish card   | Finish Poster         | Poster leaves the stage, turns once, settles. Follows the cursor to 14 degrees, keeps spin when flicked                                                               | card spring                                  |
 | Confetti      | 320 ms after finish   | Dots and paper burst from behind the card, then fall with drag                                                                                                        | 4.2 s, then stops                            |
@@ -80,6 +80,6 @@ With reduced motion on, every item jumps to its end state, the poster swap is a 
 
 Every picture on the site uses the invented person in `packages/core/src/sample.ts`, "Yourname", until the user adds their own numbers.
 
-Animate only `transform` and `opacity`. Posters on the stage are images, not live drawings, because a moving drawing is redrawn on every frame.
+Animate only `transform` and `opacity`. The one exception is the halftone template swap. Posters on the stage are images, not live drawings, because a moving drawing is redrawn on every frame.
 
 Agent marks are one colour: black by day, white by night.

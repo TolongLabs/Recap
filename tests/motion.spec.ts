@@ -1,6 +1,19 @@
 import { expect, type Page } from '@playwright/test'
 import { button, choice, chooseFile, command, finish, heading, numbers, pick, test } from './fixtures'
 
+test.describe('full motion', () => {
+  test.use({ reducedMotion: 'no-preference' })
+  test('a new template develops out of halftone dots', async ({ page }) => {
+    await page.goto('/#make')
+    await expect(page.locator('.stage-poster img')).toBeVisible()
+    await choice(page, 'Night Radar').click()
+    const names = () => page.evaluate(() => document.getAnimations().map((a) => (a as CSSAnimation).animationName))
+    await expect.poll(names).toEqual(expect.arrayContaining(['stage-develop', 'stage-break']))
+    await expect.poll(names).not.toContain('stage-develop')
+    await expect(page.locator('.stage-poster img')).toHaveCount(1)
+  })
+})
+
 test.use({ reducedMotion: 'reduce' })
 
 async function staysStill(page: Page) {
