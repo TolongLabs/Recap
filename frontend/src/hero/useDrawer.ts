@@ -31,6 +31,7 @@ function place(root: RefObject<HTMLElement | null>, value: number, up: boolean) 
     ?.style.setProperty('transform', `scale(${(0.97 + value * 0.03).toFixed(5)})`)
   node.toggleAttribute('data-lifted', value > 0)
   node.toggleAttribute('data-moving', between)
+  node.toggleAttribute('data-gone', value >= 1)
   node.setAttribute('data-heading', up && between ? 'up' : 'down')
 }
 

@@ -89,8 +89,6 @@
 .panel-middle .ui-code[data-kind='prompt'] pre {
   max-height: calc(100% - 28px);
   overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--code-control) transparent;
 }
 .panel-summary {
   display: grid;
